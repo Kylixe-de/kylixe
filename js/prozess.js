@@ -185,9 +185,9 @@ var sparks=(function(){var n=110,pos=new Float32Array(n*3),seeds=[];for(var k=0;
 /* ---------- camera + interaction ---------- */
 var view={rot:0,el:.62,auto:true,drag:null,idle:0};
 var cv=Rr.domElement;
-stEl.addEventListener('pointerdown',function(e){HOLD=true;if(clock<7.6){try{stEl.setPointerCapture(e.pointerId)}catch(_){}return}view.drag={x:e.clientX,y:e.clientY,r:view.rot,e:view.el};view.auto=false;try{stEl.setPointerCapture(e.pointerId)}catch(_){}});
+var HP=null;stEl.addEventListener('pointermove',function(e){if(HP&&Math.abs(e.clientX-HP.x)+Math.abs(e.clientY-HP.y)>6){HOLD=false;HP=null}});stEl.addEventListener('pointerdown',function(e){HOLD=true;HP={x:e.clientX,y:e.clientY};if(clock<7.6){try{stEl.setPointerCapture(e.pointerId)}catch(_){}return}view.drag={x:e.clientX,y:e.clientY,r:view.rot,e:view.el};view.auto=false;try{stEl.setPointerCapture(e.pointerId)}catch(_){}});
 stEl.addEventListener('pointermove',function(e){if(!view.drag)return;view.rot=view.drag.r+(e.clientX-view.drag.x)*.01;view.el=Math.max(.12,Math.min(1.15,view.drag.e+(e.clientY-view.drag.y)*.005))});
-function up(){HOLD=false;if(view.drag){view.drag=null;view.idle=performance.now()}}stEl.addEventListener('pointerup',up);stEl.addEventListener('pointercancel',up);stEl.addEventListener('lostpointercapture',up);
+function up(){HOLD=false;HP=null;if(view.drag){view.drag=null;view.idle=performance.now()}}stEl.addEventListener('pointerup',up);stEl.addEventListener('pointercancel',up);stEl.addEventListener('lostpointercapture',up);
 var W=0,Hh=0;function size(){var w=stEl.clientWidth,h=stEl.clientHeight;if(!w||!h)return;W=w;Hh=h;Rr.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix()}
 new ResizeObserver(size).observe(stEl);size();
 
