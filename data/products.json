@@ -42,7 +42,9 @@
       "h_mm": 280,
       "bytes": 360052,
       "layer_mm": 2.6
-    }
+    },
+    "url_slug": "sienna",
+    "kxId": "SIE_001_26"
   },
   {
     "active": false,
