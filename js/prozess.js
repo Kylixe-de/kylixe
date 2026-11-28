@@ -155,7 +155,7 @@ nz.add(new T.Mesh(new T.LatheGeometry([new V2(.8,0),new V2(1.2,0),new V2(3,4),ne
 var thr=new T.Mesh(new T.CylinderGeometry(3.4,3.4,6,24),new T.MeshStandardMaterial({color:0xbdb6a6,metalness:.85,roughness:.3}));thr.position.y=12.5;nz.add(thr);nz.visible=false;vase.add(nz);
 var NB=100,NA=48,RT=new Float32Array(NB*NA);for(i=0;i<nv;i++){var y=P[i*3+1],bi=Math.min(NB-1,Math.floor(y/H*NB)),an=Math.atan2(P[i*3+2],P[i*3]),ai=((Math.floor((an+Math.PI)/(2*Math.PI)*NA))%NA+NA)%NA,r=Math.hypot(P[i*3],P[i*3+2]);if(r>RT[bi*NA+ai])RT[bi*NA+ai]=r}
 for(var pass=0;pass<NA;pass++)for(var bb=0;bb<NB;bb++)for(var k=0;k<NA;k++){var id=bb*NA+k;if(!RT[id])RT[id]=Math.max(RT[bb*NA+(k+NA-1)%NA],RT[bb*NA+(k+1)%NA],bb?RT[(bb-1)*NA+k]:0)}
-function rad(y,a){var bi=Math.min(NB-1,Math.max(0,Math.floor(y/H*NB))),f=((a%(2*Math.PI))+2*Math.PI)%(2*Math.PI),ai=Math.floor(f/(2*Math.PI)*NA)%NA;return RT[bi*NA+ai]||R}
+function rad(y,a){var fy=Math.min(NB-1.001,Math.max(0,y/H*NB-.5)),b0=Math.floor(fy),b1=Math.min(NB-1,b0+1),ty=fy-b0,f=(((a+Math.PI)%(2*Math.PI))+2*Math.PI)%(2*Math.PI),fa=f/(2*Math.PI)*NA-.5,a0=((Math.floor(fa)%NA)+NA)%NA,a1=(a0+1)%NA,ta=fa-Math.floor(fa);function g(b,k){return RT[b*NA+k]||R}var r0=g(b0,a0)*(1-ta)+g(b0,a1)*ta,r1=g(b1,a0)*(1-ta)+g(b1,a1)*ta;return r0*(1-ty)+r1*ty}
 // table things: grid, wheel, shadow
 var grid=new T.GridHelper(H*2.2,14,0xdca14c,0xdca14c);grid.material.transparent=true;grid.material.opacity=0;grid.position.z=ZB;stage.add(grid);
 var wheel=new T.Group();wheel.position.z=ZB;stage.add(wheel);var pr=R*1.35,wc=document.createElement('canvas');wc.width=wc.height=1024;
