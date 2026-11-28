@@ -593,7 +593,7 @@ document.addEventListener("click",function(e){
    if(tm==="normal"&&!(parseFloat(d.price)>0)){toast("Bitte einen Preis größer als 0 eingeben",1);return}
    if(tm==="countdown"&&!(d.teaser.date)){toast("Bitte Startdatum für den Countdown eingeben",1);return}
    d.kxId=String(d.kxId||"").trim().toUpperCase().replace(/\s+/g,"");if(!d.kxId)delete d.kxId;
-   if(d.kxId&&!/^[A-Z0-9][A-Z0-9-]{2,30}$/.test(d.kxId)){toast("Produkt-ID: nur Buchstaben, Zahlen und - (z. B. KX-VA-001)",1);return}
+   if(d.kxId&&!/^[A-Z0-9][A-Z0-9_-]{2,30}$/.test(d.kxId)){toast("Produkt-ID: nur Buchstaben, Zahlen, - und _ (z. B. SIE_001_26)",1);return}
    if(d.kxId&&S.prods.some(function(p,ix){return ix!==ED.i&&String(p.kxId||"").toUpperCase()===d.kxId})){toast("Diese Produkt-ID ist schon bei einem anderen Produkt eingetragen",1);return}
    teaserSync(d,"p");
    if(!d.id){var base=slug(d.name_en||d.name_de)||"item",id=base,n=2;while(S.prods.some(function(p,ix){return p.id===id&&ix!==ED.i}))id=base+"-"+n++;d.id=id}
