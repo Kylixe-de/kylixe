@@ -192,7 +192,8 @@ function prepImage(file){
   if(!/^(webp|jpg|png)$/.test(ext))ext="jpg";
   if(file.size<1800000&&m<=2600)return{blob:file,ext:ext};
   var k=Math.min(1,2400/m),c=document.createElement("canvas");c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
-  return new Promise(function(res){c.toBlob(function(b){if(b&&b.type==="image/webp")res({blob:b,ext:"webp"});else c.toBlob(function(b2){res({blob:b2,ext:ext==="png"?"png":"jpg"})},ext==="png"?"image/png":"image/jpeg",.92)},"image/webp",.92)});
+  var alpha=false;if(ext==="png"){try{var t=document.createElement("canvas");t.width=t.height=48;var tx=t.getContext("2d");tx.drawImage(bmp,0,0,48,48);var px=tx.getImageData(0,0,48,48).data;for(var i=3;i<px.length;i+=4){if(px[i]<250){alpha=true;break}}}catch(_){alpha=true}}
+  return new Promise(function(res){c.toBlob(function(b){if(b&&b.type==="image/webp")res({blob:b,ext:"webp"});else c.toBlob(function(b2){res({blob:b2,ext:alpha?"png":"jpg"})},alpha?"image/png":"image/jpeg",.92)},"image/webp",.92)});
  });
 }
 function makeThumb(blob){
