@@ -4,8 +4,8 @@
     "id": "wave",
     "category": "vases",
     "name_en": "Wave vase",
-    "name_de": "Wellenvase",
-    "price": 48,
+    "name_de": "Sienna",
+    "price": 100,
     "desc_en": "Soft waves run around the body, printed layer by layer.",
     "desc_de": "Sanfte Wellen ziehen sich um den Körper, Schicht für Schicht gedruckt.",
     "height_cm": 22,
@@ -44,7 +44,13 @@
       "layer_mm": 2.6
     },
     "url_slug": "sienna",
-    "kxId": "SIE_001_26"
+    "kxId": "SIE_001_26",
+    "price_log": [
+      {
+        "d": "2026-11-28",
+        "p": 48
+      }
+    ]
   },
   {
     "active": false,
