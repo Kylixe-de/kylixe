@@ -32,7 +32,7 @@ copy(ROOT, OUT);
 const tpl = fs.readFileSync(path.join(ROOT, "index.html"), "utf8").replace(/<\/head>/i, '<meta name="kylixe-pretty" content="1"></head>');
 const t0 = (site.seo_title && site.seo_title.de) || "Kylixe";
 const d0 = (site.seo_desc && site.seo_desc.de) || "";
-function page(rel, title, desc, image) {
+function page(rel, title, desc, image, extra) {
   const url = BASE + rel;
   let h = /<base href=/i.test(tpl) ? tpl : tpl.replace(/<head>/i, '<head><base href="/">');
   h = h.replace(/<title>[^<]*<\/title>/i, "<title>" + esc(title) + "</title>");
@@ -40,7 +40,7 @@ function page(rel, title, desc, image) {
   h = h.replace(/<meta property="og:title" content="[^"]*">/i, '<meta property="og:title" content="' + esc(title) + '">');
   h = h.replace(/<meta property="og:description" content="[^"]*">/i, '<meta property="og:description" content="' + esc(desc) + '">');
   h = h.replace(/<meta property="og:url" content="[^"]*">/i, '<meta property="og:url" content="' + url + '">');
-  h = h.replace(/<\/head>/i, '<link rel="canonical" href="' + url + '">' + (image ? '<meta property="og:image" content="' + esc(BASE + "/" + String(image).replace(/^\.?\/+/, "")) + '">' : "") + "<meta name=\"kylixe-page-title\" content=\"" + esc(title) + "\"></head>");
+  h = h.replace(/<\/head>/i, '<link rel="canonical" href="' + url + '">' + (image ? '<meta property="og:image" content="' + esc(BASE + "/" + String(image).replace(/^\.?\/+/, "")) + '">' : "") + "<meta name=\"kylixe-page-title\" content=\"" + esc(title) + "\">" + (extra || "") + "</head>");
   const dir = path.join(OUT, rel);
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, "index.html"), h);
@@ -74,7 +74,19 @@ if (!site.products_hidden) {
     pu.add(c + "/" + k);
     const name = x.e.name_de || x.e.name_en;
     const img = (x.e.images || []).find((m) => m && m.src);
-    urls.push(page("/" + c + "/" + k + "/", name + " – Kylixe", clip(x.e.desc_de || x.e.desc_en || d0, 160), img && img.src));
+    const rel = "/" + c + "/" + k + "/", abs = (u) => BASE + "/" + String(u).replace(/^\.?\/+/, "");
+    // structured product data for search engines (not visible on the page)
+    const kw = String(x.e.keywords || "").split(/[,;\n#]+/).map((w) => w.trim()).filter(Boolean);
+    const ld = { "@context": "https://schema.org", "@type": "Product", name, description: clip(x.e.desc_de || x.e.desc_en || "", 5000) || undefined,
+      image: (x.e.images || []).filter((m) => m && m.src).map((m) => abs(m.src)), brand: { "@type": "Brand", name: "Kylixe" }, material: "Keramik",
+      category: (cats.find((q) => slug(q.id, 0) === slug(x.e.category, 0)) || {}).name_de || undefined, url: BASE + rel, sku: String(x.e.id || k),
+      keywords: kw.length ? kw.join(", ") : undefined };
+    if (x.e.height_cm > 0) ld.height = { "@type": "QuantitativeValue", value: x.e.height_cm, unitCode: "CMT" };
+    if (x.e.diameter_cm > 0) ld.width = { "@type": "QuantitativeValue", value: x.e.diameter_cm, unitCode: "CMT" };
+    const mode = (x.e.teaser && x.e.teaser.mode) || "normal";
+    if (mode === "normal" && Number(x.e.price) > 0) ld.offers = { "@type": "Offer", price: Number(x.e.price).toFixed(2), priceCurrency: site.currency || "EUR", availability: "https://schema.org/" + (x.e.sold_out || x.e.soldout ? "OutOfStock" : "InStock"), url: BASE + rel };
+    const ldTag = '<script type="application/ld+json">' + JSON.stringify(ld).replace(/</g, "\\u003c") + "</script>" + (kw.length ? '<meta name="keywords" content="' + esc(kw.join(", ")) + '">' : "");
+    urls.push(page(rel, name + " – Kylixe", clip(x.e.desc_de || x.e.desc_en || d0, 160), img && img.src, ldTag));
   }
 }
 // unknown paths show the shop instead of GitHub's 404 page
