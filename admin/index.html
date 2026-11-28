@@ -410,7 +410,7 @@ function drawCat(){
  dlg(h);
 }
 /* ===== products ===== */
-function paneProds(){
+function paneProds(){prodSyncAll();
  var h='<h1>Produkte</h1><p class="sub">Produkt anklicken zum Bearbeiten. Mit + neben einer Kategorie fügst du direkt dort ein Produkt hinzu.</p><p><button class="btn" data-act="newprod">+ Neues Produkt</button></p>'+optCard()+'<div class="card">'+swD("Alle Produkte ausblenden und in jeder Kategorie „Bald verfügbar“ anzeigen","site.products_hidden",!!S.site.products_hidden,"Produkte werden nicht gelöscht, sie sind nur ausgeblendet, bis du diesen Schalter ausschaltest. Produkte mit „Coming soon“ oder „Countdown“ bleiben sichtbar.")+'</div>';
  if(!S.prods.length&&!S.cats.length)h+='<div class="card empty">Noch keine Produkte.</div>';
  var groups={},order=[];(S.cats||[]).forEach(function(c){groups[slug(c.id)]=[];order.push(slug(c.id))});
@@ -423,10 +423,28 @@ function paneProds(){
     return '<div class="lrow'+(off?' off':'')+'" data-act="editprod" data-i="'+i+'">'+circ(im?(im.thumb||im.src):"","cimg",im&&im.cutout)+'<div class="ct"><b data-raw>'+esc(p.name_de||p.name_en||"(ohne Namen)")+'</b><small>'+(p.kxId?'<code style="font-size:.92em;opacity:.8">'+esc(p.kxId)+'</code> · ':'<em class="offl" title="Ohne Produkt-ID keine Lager-Verknüpfung">ohne Produkt-ID</em> · ')+(m!=="normal"?'<em class="soonl">'+(m==="countdown"?"Countdown":"Coming soon")+'</em>':'<bdi>'+esc(p.price)+' €</bdi>')+(off?' · <em class="offl">Ausgeblendet</em>':'')+'</small></div>'+rowBtns("p",i,off)+'</div>'}).join(''):'<p class="hint" style="margin:0 0 10px 6px">Noch keine Produkte in dieser Kategorie.</p>')+'</details>'});
  return h;
 }
+/* ===== Produktionssystem: Name und Preis kommen von dort ===== */
+var PRODX={at:0,map:null,p:null};
+function prodInfo(force){var u=String((S.site&&S.site.orders_api)||"").replace(/\/+$/,"");if(!u)return Promise.resolve({});
+ if(!force&&PRODX.map&&Date.now()-PRODX.at<30000)return Promise.resolve(PRODX.map);if(PRODX.p&&!force)return PRODX.p;
+ PRODX.p=fetch(u+"/stock",{cache:"no-store"}).then(function(r){return r.ok?r.json():{}}).then(function(j){var m={};(j.products||[]).forEach(function(x){(x.ids||[]).forEach(function(id){m[String(id).toUpperCase()]=x})});PRODX.map=m;PRODX.at=Date.now();PRODX.p=null;return m}).catch(function(){PRODX.p=null;return {}});return PRODX.p}
+function prodOf(d,m){return d&&d.kxId&&m?m[String(d.kxId).toUpperCase()]:null}
+function prodApply(d,x){var ch=0;if(!x)return 0;if(x.name&&d.name_de!==x.name){d.name_de=x.name;ch=1}if(x.price>0&&parseFloat(d.price)!==x.price){d.price=x.price;ch=1}return ch}
+function pricePush(L){var u=String((S.site&&S.site.orders_api)||"").replace(/\/+$/,"");if(!u||!L||!L.length)return;
+ Promise.all(L.map(function(x){return fetch(u+"/price",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({gh:S.token,kxId:x.kxId,price:x.price})}).then(function(r){return r.json().then(function(j){return {x:x,ok:r.ok,j:j}})}).catch(function(){return {x:x,ok:false,j:{}}})})).then(function(R){
+  var ok=R.filter(function(r){return r.ok&&!(r.j&&r.j.unchanged)}),bad=R.filter(function(r){return !r.ok});PRODX.at=0;
+  if(bad.length)toast("Preis konnte nicht an die Produktion gemeldet werden: "+bad.map(function(r){return r.x.name}).join(", ")+(bad[0].j&&bad[0].j.error==="forbidden"?" (keine Berechtigung)":" – bitte im Produktionssystem von Hand ändern."),1);
+  else if(ok.length)toast("Neuer Preis an die Produktion gemeldet: "+ok.map(function(r){return r.x.name+" "+String(r.x.price).replace(".",",")+" €"}).join(", "))})}
+document.addEventListener("change",function(e){var t=e.target;if(!(t&&t.dataset&&t.dataset.b==="d.kxId"&&ED&&ED.t==="prod"))return;var ed=ED;ed.d.kxId=String(t.value||"").trim();ed.prodx=undefined;if(!ed.d.kxId){drawProd();return}prodInfo(true).then(function(m){if(ED!==ed)return;var x=prodOf(ed.d,m);ed.prodx=x||null;prodApply(ed.d,x);drawProd()})});
+function prodSyncAll(){if(prodSyncAll.done)return;prodSyncAll.done=1;prodInfo().then(function(m){var n=0;S.prods.forEach(function(d){if(prodApply(d,prodOf(d,m)))n++});if(n){toast(n+(n===1?" Produkt":" Produkte")+" mit Name/Preis aus der Produktion aktualisiert – „Speichern & veröffentlichen“, damit die Website es übernimmt.");pane();bar()}})}
+function prodBox(d){var x=ED&&ED.prodx;if(!d.kxId)return '';if(x===undefined)return '<p class="hint" id="pxbox" style="margin-top:-6px">Verbindung zur Produktion wird geprüft …</p>';
+ if(!x)return '<p class="hint" id="pxbox" style="margin-top:-6px;color:#c0392b">Diese Produkt-ID gibt es im Produktionssystem nicht (oder keine Verbindung). Name und Preis werden dann nicht übernommen.</p>';
+ return '<p class="hint" id="pxbox" style="margin-top:-6px">✓ Verbunden mit der Produktion: <b>'+esc(x.name||"")+'</b>'+(x.price>0?' · '+esc(String(x.price).replace(".",","))+' €':'')+'. Name (Deutsch) und Preis kommen von dort. Änderst du hier den Preis, wird er beim Speichern in der Produktion übernommen und dort gemeldet.</p>'}
 function openProd(i,cat){
  var isNew=i<0;ED={t:"prod",i:i,d:isNew?{active:true,id:"",category:cat||(S.cats[0]||{}).id||"",name_en:"",name_de:"",price:0,desc_en:"",desc_de:"",images:[],height_cm:0,diameter_cm:0,payment_link:""}:JSON.parse(JSON.stringify(S.prods[i]))};
  var d=ED.d;d.images=d.images||[];d.teaser=d.teaser||{};if(!d.teaser.mode){d.teaser.mode=tMode(d);if(d.soon_date&&!d.teaser.date)d.teaser.date=d.soon_date;if(d.soon_notify===false)d.teaser.notify=false}
  drawProd();
+ if(d.kxId){ED.prodx=undefined;var ed=ED;prodInfo().then(function(m){if(ED!==ed)return;var x=prodOf(ed.d,m);ed.prodx=x||null;prodApply(ed.d,x);drawProd()})}
 }
 function drawProd(){
  var d=ED.d,m=d.teaser.mode||"normal",cats={};S.cats.forEach(function(c){cats[c.id]=(c.name_de||c.name_en||c.id)});if(d.category&&!cats[d.category])cats[d.category]=d.category;
@@ -437,7 +455,7 @@ function drawProd(){
  if(m==="normal"){
   h+='<div class="two">'+field("Name (Deutsch)",inp("d.name_de",d.name_de))+field("Name (English)",inp("d.name_en",d.name_en))+'</div>'+field("Name im Link (optional)",'<input type="text" data-b="d.url_slug" value="'+esc(d.url_slug||"")+'" placeholder="'+esc(slug(d.name_de||d.name_en||"")||"")+'">')+'<p class="hint" style="margin-top:-6px">Erscheint im Link, z. B. kylixe.com/vasen/ . Leer wird er aus dem deutschen Namen gebildet. Wenn du ihn änderst, funktioniert der alte Link nicht mehr.</p>'
   +'<div class="two">'+field("Kategorie",sel("d.category",d.category,cats))+field("Preis (€)",inp("d.price",d.price,"number"))+'</div>'
-  +field("Produkt-ID aus dem Produktionssystem",'<input type="text" data-b="d.kxId" value="'+esc(d.kxId||"")+'" placeholder="z. B. KX-VA-001" autocomplete="off" autocapitalize="characters" spellcheck="false" style="font-family:ui-monospace,Menlo,monospace">')+'<p class="hint" style="margin-top:-6px">Steht im Produktionssystem beim Design (Designs → Produkt-ID). Damit weiß der Shop, wie viele Stück im Lager sind, und jede Bestellung landet beim richtigen Produkt. Leer = keine Mengenbegrenzung.</p>'
+  +field("Produkt-ID aus dem Produktionssystem",'<input type="text" data-b="d.kxId" value="'+esc(d.kxId||"")+'" placeholder="z. B. KX-VA-001" autocomplete="off" autocapitalize="characters" spellcheck="false" style="font-family:ui-monospace,Menlo,monospace">')+'<p class="hint" style="margin-top:-6px">Steht im Produktionssystem beim Design (Designs → Produkt-ID). Damit weiß der Shop, wie viele Stück im Lager sind, und jede Bestellung landet beim richtigen Produkt. Leer = keine Mengenbegrenzung.</p>'+prodBox(d)
   +field("Beschreibung (Deutsch)",txt("d.desc_de",d.desc_de))+field("Beschreibung (English)",txt("d.desc_en",d.desc_en))
   +field("Suchbegriffe (unsichtbar)",'<input type="text" data-b="d.keywords" value="'+esc(d.keywords||"")+'" placeholder="Vase, Keramik, Geschenk, Muttertag, Blumenvase">')+'<p class="hint" style="margin-top:-6px">Mit Komma trennen. Im Shop nicht sichtbar. Google liest sie als Teil der Produktdaten. Am besten Wörter, nach denen Kunden suchen würden.</p>'
   +'<h2>Bilder</h2><p class="sub">Das erste Bild ist das Hauptbild (in der Liste sichtbar). Aktiviere „Freigestellt“ für transparente Bilder (PNG oder WebP).</p>'+imgsHTML(d.images)
@@ -629,6 +647,7 @@ function netMsg(err){return(!err||!err.status)&&/fetch|network|load failed/i.tes
 function save(btn){
  var keys=dirtyKeys();if(!keys.length)return;
  var bad=validate();if(bad){toast(bad,1);return}
+ var pxCh=[];try{var op0=JSON.parse(S.orig.prods||"[]"),om0={};op0.forEach(function(x){om0[x.id]=x});S.prods.forEach(function(x){var o=om0[x.id];if(x.kxId&&parseFloat(x.price)>0&&(!o||parseFloat(o.price)!==parseFloat(x.price)))pxCh.push({kxId:x.kxId,price:parseFloat(x.price),name:x.name_de||x.name_en||x.id})})}catch(_){}
  try{var op=JSON.parse(S.orig.prods||"[]"),om={},td=new Date().toISOString().slice(0,10);op.forEach(function(x){om[x.id]=x});S.prods.forEach(function(x){var o=om[x.id],a=parseFloat(o&&o.price),c=parseFloat(x.price);if(o&&a>0&&a!==c){x.price_log=(x.price_log||[]).concat([{d:td,p:a}]).slice(-20)}})}catch(_){}
  keys=dirtyKeys();
  var names={site:"data/site.json",cats:"data/categories.json",prods:"data/products.json"},ref=referenced(),pend=Object.keys(S.pend).filter(function(p){return ref[p]});
@@ -639,7 +658,7 @@ function save(btn){
   if(k==="site"){S.site.hero_images=(S.site.hero_images||[]).filter(function(x){return x&&x.image});if(S.site.offer_items)S.site.offer_items=S.site.offer_items.filter(function(x){return x&&(x.en||x.de)})}
   var body={message:"Update "+names[k]+" from admin",content:enc(JSON.stringify(S[k],null,2)+"\n"),branch:S.branch,sha:S.sha[k]};
   return api(names[k],{method:"PUT",body:body}).catch(function(e){if(e.status!==409&&e.status!==422)throw e;return api(names[k]).then(function(cur){body.sha=cur.sha;return api(names[k],{method:"PUT",body:body})})}).then(function(j){S.sha[k]=j.content.sha;S.orig[k]=JSON.stringify(S[k]);PUBW.last=j.commit&&j.commit.sha||PUBW.last})})});
- chain.then(function(){btn.disabled=false;btn.textContent="Speichern & veröffentlichen";toast("Gespeichert. Die Website aktualisiert sich in etwa einer Minute.");render();pubWatch(keys)}).catch(function(err){btn.disabled=false;btn.textContent="Speichern & veröffentlichen";toast(err.status===409?"Die Datei wurde anderswo geändert. Auf „Aktualisieren“ klicken und die Änderung wiederholen.":err.status===401||err.status===403?"Der Schlüssel hat keine Schreibrechte (Contents: Read and write).":(netMsg(err)||"Nicht gespeichert: "+err.message),1)});
+ chain.then(function(){btn.disabled=false;btn.textContent="Speichern & veröffentlichen";toast("Gespeichert. Die Website aktualisiert sich in etwa einer Minute.");render();pubWatch(keys);pricePush(pxCh)}).catch(function(err){btn.disabled=false;btn.textContent="Speichern & veröffentlichen";toast(err.status===409?"Die Datei wurde anderswo geändert. Auf „Aktualisieren“ klicken und die Änderung wiederholen.":err.status===401||err.status===403?"Der Schlüssel hat keine Schreibrechte (Contents: Read and write).":(netMsg(err)||"Nicht gespeichert: "+err.message),1)});
 }
 window.addEventListener("beforeunload",function(e){if(S.site&&dirtyKeys().length){e.preventDefault();e.returnValue=""}});
 
