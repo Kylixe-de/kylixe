@@ -116,6 +116,7 @@
     "catalog": true,
     "about": false,
     "contact": false,
-    "igs": true
+    "igs": false,
+    "prozess": false
   }
 }
