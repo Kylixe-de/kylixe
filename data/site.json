@@ -111,7 +111,7 @@
     "catalog": true,
     "about": false,
     "contact": false,
-    "igs": false,
+    "igs": true,
     "prozess": true
   }
 }
