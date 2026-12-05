@@ -112,6 +112,6 @@
     "about": false,
     "contact": false,
     "igs": false,
-    "prozess": false
+    "prozess": true
   }
 }
