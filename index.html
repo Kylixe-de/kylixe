@@ -69,7 +69,7 @@ var YB=Math.max.apply(null,PC.Ybowl.map(function(p){return p[1]})), DCY=PC.Ydot[
 // --- Y in the middle of the scene
 var drop=piece('Ydrop',yg), baseL=piece('YbaseL',yg), baseR=piece('YbaseR',yg), ybowl=piece('Ybowl',yg);
 var DX0=D.W/2-D.yc;
-drop.el.setAttribute('opacity',0); drop.t0=0; drop.tb=150;
+drop.el.setAttribute('opacity',0); drop.t0=0; drop.tb=40;
 baseL.t0=baseR.t0=drop.tb; baseL.t1=baseR.t1=baseL.t0+420;
 ybowl.t0=baseL.t0+260; ybowl.t1=ybowl.t0+700;
 var S0=ybowl.t1-90, S1=S0+950, CS=ybowl.t1;
@@ -116,7 +116,7 @@ var raf=null,RM=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)')
 function pin(){if(window.__kxP)return;window.__kxP=1;window.__kxD=1;var h=document.documentElement;h.classList.remove('kxa');var q=document.querySelector('.hero .pill');q&&q.classList.add('pin');setTimeout(function(){window.__kxF&&__kxF()},1100)}
 function fin(){svg.classList.remove('an');pin()}
 function play(){if(RM)return;cancelAnimationFrame(raf);svg.classList.add('an');var t0=performance.now(),PT=dot.t0+(dot.t1-dot.t0)*.5,K=1.15;(function f(n){var T=(n-t0)*K;render(Math.min(T,TOTAL));if(T>=PT&&!window.__kxP)pin();if(T<TOTAL)raf=requestAnimationFrame(f);else fin()})(t0)}
-function waitIdle(cb){var t0=performance.now(),last=t0,ok=0;(function chk(n){var d=n-last;last=n;if(!window.renderShop&&n-t0<2500){ok=0;requestAnimationFrame(chk);return}if(d<24)ok++;else ok=0;if(ok>=4||n-t0>2500)cb();else requestAnimationFrame(chk)})(t0)}
+function waitIdle(cb){var t0=performance.now(),last=t0,ok=0;(function chk(n){var d=n-last;last=n;if(d<30)ok++;else ok=0;if(ok>=2||n-t0>250)cb();else requestAnimationFrame(chk)})(t0)}
 window.__kxA=1;svg.addEventListener('click',function(){if(window.__kxD)play()});
 if(RM)fin();else waitIdle(play);
 })();</script>
