@@ -112,6 +112,7 @@
     "about": false,
     "contact": false,
     "igs": true,
-    "prozess": true
+    "prozess": true,
+    "jfy": true
   }
 }
