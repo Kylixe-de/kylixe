@@ -261,6 +261,7 @@ if(RM)fin();else waitIdle(play);
 <input type="text" id="jhp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
 <dl class="jsumb" id="jsum"></dl>
 <label class="chk"><input type="checkbox" id="jok"><span data-jh="consent"></span></label>
+<label class="chk" style="margin-top:10px"><input type="checkbox" id="jnews"><span data-jh="newsopt"></span></label>
 </div>
 
 <p class="err" id="jerr" role="alert"></p>
@@ -637,8 +638,9 @@ var $=function(s){return V.querySelector(s)},$$=function(s){return [].slice.call
 var jesc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
 var L=function(){return document.documentElement.lang==="de"?"de":"en"};
 var CFG=function(){var j=(typeof SITE!=="undefined"&&SITE.jfy)||{},p=j.prices||{},a=j.appt||{},n=function(v,d){v=Number(v);return isFinite(v)&&v>=0?v:d};
- return{p:{p:n(p.p,200),v:n(p.v,450),u:n(p.u,700)},pct:Math.min(100,Math.max(0,n(j.deposit_pct,30))),a:{max:Math.max(0,Math.round(n(a.max,4))),dur:n(a.dur,15)||15,from:n(a.from,10),to:n(a.to,17),days:Array.isArray(a.days)?a.days.map(Number):[2,4,6],blocked:Array.isArray(a.blocked)?a.blocked:[]}}};
+ return{p:{p:n(p.p,200),v:n(p.v,450),u:n(p.u,700)},pct:Math.min(100,Math.max(0,n(j.deposit_pct,30))),a:{max:Math.max(0,Math.round(n(a.max,4))),pm:(a.perMonth&&typeof a.perMonth==='object')?a.perMonth:{},dur:n(a.dur,15)||15,from:n(a.from,10),to:n(a.to,17),days:Array.isArray(a.days)?a.days.map(Number):[2,4,6],blocked:Array.isArray(a.blocked)?a.blocked:[]}}};
 var API=function(){return String((typeof SITE!=="undefined"&&SITE.orders_api)||"").replace(/\/+$/,"")};
+var MX=function(m){var a=CFG().a;return a.pm&&a.pm[m]!=null&&isFinite(+a.pm[m])?Math.max(0,+a.pm[m]):a.max};
 var J={de:{
 h1:"Eine Form, die es nur einmal gibt.",lead:"Erzähl uns deine Geschichte – wir entwerfen ein Stück, das nur dir gehört. Schicht für Schicht gedruckt, im Feuer vollendet, mit Zertifikat „Unikat 1/1“.",start:"Anfrage starten",
 seats:"Im {m} noch {n} {t} frei",seat1:"Beratungstermin",seatN:"Beratungstermine",
@@ -656,7 +658,7 @@ q_insp_s:"Fotos, Skizzen oder Moodboards – optional",drop:"Bilder hierher zieh
 q_size:"Größe",d_h:"Höhe (cm)",d_w:"Breite (cm)",d_h_ph:"z. B. 28",d_h_ph2:"z. B. 14",opt:"optional",q_col:"Farbe & Glasur",q_date:"Bis wann brauchst du es?",q_date_s:"Optional – wir sagen dir, ob es klappt.",
 q_appt:"Dein Beratungstermin",aptsub:"Wähle einen freien Termin – wir sprechen ca. {dur} Minuten über dein Unikat. Im {m} noch {n} {t} frei.",full:"Gerade sind alle Beratungstermine vergeben. Schick deine Anfrage trotzdem – du kommst auf die Warteliste und wir melden uns, sobald ein Platz frei wird.",loading:"Freie Termine werden geladen …",
 q_contact:"Wie erreichen wir dich?",f_fn:"Vorname*",f_ln:"Nachname",f_em:"E-Mail*",f_tel:"Telefon",f_land:"Land",f_via:"Rückmeldung per",
-consent:"Ich habe die <a href=\"#datenschutz\">Datenschutzerklärung</a> gelesen. Ihr dürft meine Angaben nutzen, um mir ein Angebot zu schicken.*",
+newsopt:"Ich möchte über neue Designs und Unikate von Kylixe informiert werden. <small style=\"opacity:.75\">Freiwillig – jederzeit mit einem Klick abbestellbar.</small>",consent:"Ich habe die <a href=\"#datenschutz\">Datenschutzerklärung</a> gelesen. Ihr dürft meine Angaben nutzen, um mir ein Angebot zu schicken.*",
 back:"← Zurück",next:"Weiter",toPay:"Weiter zur Anzahlung",send:"Anfrage senden",sending:"Wird gesendet …",wl:"Auf die Warteliste",
 s_piece:"Stück",s_base:"Ausgangsstück",s_lvl:"Art",s_occ:"Anlass",s_size:"Größe",s_col:"Farbe",s_bud:"Budget",s_date:"Wunschtermin",s_insp:"Inspiration",s_img:"Bild(er)",
 e1:"Bitte wähle, welches Stück es werden soll.",e_lvl:"Bitte wähle zuerst, wie persönlich dein Stück werden soll.",e_base:"Bitte wähle das Stück aus unserer Kollektion, das wir anpassen sollen.",e2:"Erzähl uns ein bisschen mehr – ein, zwei Sätze reichen.",e3s:"Bitte wähle eine Größe.",e3b:"Bitte wähle ein Budget – „Weiß ich noch nicht“ ist auch okay.",e4a:"Bitte wähle Tag und Uhrzeit für deinen Beratungstermin.",e4f:"Bitte gib deinen Vornamen an.",e4e:"Bitte gib eine gültige E-Mail-Adresse an.",e4o:"Bitte bestätige die Datenschutzerklärung.",
@@ -693,7 +695,7 @@ q_insp_s:"Photos, sketches or mood boards – optional",drop:"Drag pictures here
 q_size:"Size",d_h:"Height (cm)",d_w:"Width (cm)",d_h_ph:"e.g. 28",d_h_ph2:"e.g. 14",opt:"optional",q_col:"Colour & glaze",q_date:"When do you need it?",q_date_s:"Optional – we'll tell you if it works.",
 q_appt:"Your consultation",aptsub:"Pick a free slot – we'll talk for about {dur} minutes about your piece. {n} {t} left in {m}.",full:"All consultation slots are taken right now. Send your request anyway – you'll be on the waiting list and we'll get in touch as soon as a slot opens up.",loading:"Loading free slots …",
 q_contact:"How can we reach you?",f_fn:"First name*",f_ln:"Last name",f_em:"Email*",f_tel:"Phone",f_land:"Country",f_via:"Reply by",
-consent:"I have read the <a href=\"#datenschutz\">privacy policy</a>. You may use my details to send me a quote.*",
+newsopt:"Keep me posted about new designs and one-of-a-kind pieces from Kylixe. <small style=\"opacity:.75\">Optional – unsubscribe any time with one click.</small>",consent:"I have read the <a href=\"#datenschutz\">privacy policy</a>. You may use my details to send me a quote.*",
 back:"← Back",next:"Next",toPay:"Continue to deposit",send:"Send request",sending:"Sending …",wl:"Join the waiting list",
 s_piece:"Piece",s_base:"Starting piece",s_lvl:"Type",s_occ:"Occasion",s_size:"Size",s_col:"Colour",s_bud:"Budget",s_date:"Needed by",s_insp:"Inspiration",s_img:"picture(s)",
 e1:"Please choose which piece it should be.",e_lvl:"Please choose first how personal your piece should be.",e_base:"Please choose the piece from our collection that we should adapt.",e2:"Tell us a little more – one or two sentences are enough.",e3s:"Please choose a size.",e3b:"Please choose a budget – “Not sure yet” is fine too.",e4a:"Please choose a day and time for your consultation.",e4f:"Please enter your first name.",e4e:"Please enter a valid email address.",e4o:"Please confirm the privacy policy.",
@@ -738,10 +740,10 @@ var today=function(){var d=new Date();d.setHours(0,0,0,0);return d};
 var mkey=function(k){return k.slice(0,7)};
 function times(){var a=CFG().a,r=[];for(var m=a.from*60;m+a.dur<=a.to*60;m+=a.dur+15)r.push(pad(Math.floor(m/60))+":"+pad(m%60));return r}
 function used(m){return B.counts[m]||0}
-function freeDays(){var a=CFG().a,out=[],td=today();if(!B.ok)return out;for(var i=2;i<60&&out.length<14;i++){var d=addD(td,i),k=ymd(d);if(a.days.indexOf(d.getDay())<0||a.blocked.indexOf(k)>-1)continue;if(used(mkey(k))>=a.max)continue;var fr=times().filter(function(tm){return !B.booked.some(function(b){return b.d===k&&b.t===tm})});if(fr.length)out.push({d:d,k:k,fr:fr})}return out}
-function leftNow(){var a=CFG().a,m=mkey(ymd(today()));return Math.max(0,a.max-used(m))}
+function freeDays(){var a=CFG().a,out=[],td=today();if(!B.ok)return out;for(var i=2;i<60&&out.length<14;i++){var d=addD(td,i),k=ymd(d);if(a.days.indexOf(d.getDay())<0||a.blocked.indexOf(k)>-1)continue;if(used(mkey(k))>=MX(mkey(k)))continue;var fr=times().filter(function(tm){return !B.booked.some(function(b){return b.d===k&&b.t===tm})});if(fr.length)out.push({d:d,k:k,fr:fr})}return out}
+function leftNow(){var m=mkey(ymd(today()));return Math.max(0,MX(m)-used(m))}
 function loadSlots(force){var api=API();if(!api){B.ok=false;return Promise.resolve()}if(B.loading||(!force&&B.ok&&Date.now()-B.at<60000))return Promise.resolve();B.loading=true;
- return fetch(api+"/jfy/slots",{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){B.booked=Array.isArray(j.booked)?j.booked:[];B.counts=j.counts||{};B.ok=true;B.at=Date.now()}).catch(function(){B.ok=false}).then(function(){B.loading=false;seats();if(view==="form"&&S.step===4)drawDays()})}
+ return fetch(api+"/jfy/slots",{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){B.booked=Array.isArray(j.booked)?j.booked:[];B.counts=j.counts||{};if(j.cfg&&j.cfg.appt&&typeof SITE!=="undefined"){SITE.jfy=j.cfg;try{texts()}catch(e){}}B.ok=true;B.at=Date.now()}).catch(function(){B.ok=false}).then(function(){B.loading=false;seats();if(view==="form"&&S.step===4)drawDays()})}
 function longDate(k){var d=new Date(k+"T00:00");return L()==="de"?t("wdl")[d.getDay()]+", "+d.getDate()+". "+t("mol")[d.getMonth()]:t("wdl")[d.getDay()]+", "+d.getDate()+" "+t("mol")[d.getMonth()]}
 function whenTxt(){var md=t("mode")[S.mode][0];return longDate(S.day)+", "+S.time+t("uhr")+" ("+md+")"}
 
@@ -768,7 +770,7 @@ function texts(){var c=CFG();
  setLvl(S.lvl);drawThumbs();seats();
  if(view==="form")go(S.step,1);if(view==="pay")payInfo();
  if(V.hidden===false)document.title=t("title")}
-function seats(){var el=$("#jseats");if(!el)return;var c=CFG().a,n=leftNow(),show=B.ok&&c.max>0;el.hidden=!show;if(!show)return;
+function seats(){var el=$("#jseats");if(!el)return;var c={max:MX(mkey(ymd(today())))},n=leftNow(),show=B.ok&&c.max>0;el.hidden=!show;if(!show)return;
  var i="";for(var k=0;k<Math.min(c.max,8);k++)i+='<b'+(k<c.max-n?' class="f"':'')+'></b>';$("#jseati").innerHTML=i;
  $("#jseatt").textContent=fill(t("seats"),{m:t("mol")[today().getMonth()],n:n,t:n===1?t("seat1"):t("seatN")})}
 
@@ -819,7 +821,7 @@ function dep(){var c=CFG();return Math.round(c.p.u*c.pct)/100}
 /* --- sending --- */
 function payload(){var c=CFG();return{lvl:S.lvl,type:S.type,base:isU()?"":S.base||"",occ:S.occ.slice(),idea:$("#jidea").value.trim().slice(0,1200),size:S.size,dims:S.size==="X"?{h:$("#jdh").value.trim().slice(0,10),d:$("#jdd").value.trim().slice(0,10),w:$("#jdw").value.trim().slice(0,10)}:null,color:S.sw||"",budget:S.bud,date:$("#jdate").value||"",
  cert:{name:(S.cn||"").slice(0,40),occasion:(S.co||"").slice(0,40)},contact:{fn:$("#jfn").value.trim(),ln:$("#jln").value.trim(),em:$("#jem").value.trim(),tel:$("#jtel").value.trim(),land:J.de.land[+$("#jland").value||0],via:$("#jvia").value},
- appt:isU()&&!waitlist()?{day:S.day,time:S.time,mode:S.mode}:null,waitlist:waitlist(),lang:L(),theme:document.documentElement.getAttribute("data-theme")==="dark"||(!document.documentElement.getAttribute("data-theme")&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light",consent:true,hp:$("#jhp").value,
+ appt:isU()&&!waitlist()?{day:S.day,time:S.time,mode:S.mode}:null,waitlist:waitlist(),lang:L(),theme:document.documentElement.getAttribute("data-theme")==="dark"||(!document.documentElement.getAttribute("data-theme")&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light",consent:true,news:!!($("#jnews")&&$("#jnews").checked),hp:$("#jhp").value,
  prices:{p:c.p.p,v:c.p.v,u:c.p.u},deposit:isU()?dep():0,rid:S.rid||(S.rid=Math.random().toString(36).slice(2,10)+Date.now().toString(36)),images:S.files.filter(function(f){return f.u}).map(function(f){return{name:String(f.n).slice(0,80),data:f.u}})}}
 function post(body){var api=API();if(!api)return Promise.reject({});return fetch(api+"/jfy/request",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)}).then(function(r){return r.json().catch(function(){return{}}).then(function(j){if(!r.ok){j.status=r.status;throw j}return j})})}
 function busy(b,on,lab){b.disabled=on;if(on){b.dataset.l=b.textContent;b.textContent=lab}else if(b.dataset.l)b.textContent=b.dataset.l}
