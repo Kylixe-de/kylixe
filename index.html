@@ -94,10 +94,11 @@ var KX={"kylix": "<path d=\"M5 4.5v1.5a7 7 0 0 0 14 0V4.5\"/><circle class=\"a d
 function kx(n,c){return '<svg class="kx kx-duo'+(c?" "+c:"")+'" viewBox="0 0 24 24" aria-hidden="true">'+(KX[n]||"")+"</svg>"}
 </script>
 <style id="jfy-occ">
-#jfy .odd{max-width:520px}
-#jfy .odd .btag{min-height:62px;padding:10px 18px 10px 14px}
-#jfy .odd .oico{display:flex;flex:none;color:var(--gd)}#jfy .odd .oico svg.kx{width:24px;height:24px}#jfy .odd .oico svg.kx+svg.kx{margin-left:-6px;background:var(--page);border-radius:50%}
-#jfy .odd .oico.ph{opacity:.8}
+#jfy .bdd{max-width:460px}
+#jfy .bdd .btag{min-height:66px;padding:9px 18px 9px 10px;border-width:1px}
+#jfy .bdd.open,#jfy .lvdd.open{z-index:40}
+#jfy .odd .oico{width:46px;height:46px;flex:none;border-radius:50%;background:var(--soft);display:flex;align-items:center;justify-content:center;color:var(--gd)}
+#jfy .odd .oico svg.kx{width:22px;height:22px}#jfy .odd .oico svg.kx+svg.kx{margin-left:-7px}#jfy .odd .oico svg.kx:nth-child(n+3){display:none}
 #jfy .odd .btag b{line-height:1.3}
 #jfy #jodd .omenu{display:block;padding:8px;max-height:none;transform:translateY(-10px) scale(.98);transform-origin:top center;transition:opacity .28s ease,transform .38s cubic-bezier(.2,.9,.25,1.15),visibility .28s}
 #jfy #jodd.open .omenu{transform:none}
@@ -780,11 +781,12 @@ function whenTxt(){var md=t("mode")[S.mode][0];return longDate(S.day)+", "+S.tim
 
 /* --- static texts --- */
 function occTag(){var b=document.getElementById("jotag");if(!b)return;var de=document.documentElement.lang==="de",sel=OCK.filter(function(k){return S.occ.indexOf(k)>-1});
- b.innerHTML=(sel.length?'<span class="oico">'+sel.slice(0,3).map(function(k){return kx(k)}).join("")+'</span><b>'+jesc(sel.map(function(k){return t("occ")[k]}).join(", "))+'<small>'+(de?(sel.length===1?"1 Anlass gewählt":sel.length+" Anlässe gewählt"):(sel.length===1?"1 occasion":sel.length+" occasions"))+'</small></b>':'<span class="oico ph">'+kx("sparkle")+'</span><span class="bph">'+(de?"Anlass wählen – gern auch mehrere":"Choose an occasion – or several")+'</span>')+CH;
+ b.innerHTML=(sel.length?'<span class="oico">'+sel.slice(0,3).map(function(k){return kx(k)}).join("")+'</span><b>'+jesc(sel.map(function(k){return t("occ")[k]}).join(", "))+'<small>'+(de?(sel.length===1?"1 Anlass gewählt":sel.length+" Anlässe gewählt"):(sel.length===1?"1 occasion":sel.length+" occasions"))+'</small></b>':'<span class="bph">'+(de?"Anlass wählen – gern auch mehrere":"Choose an occasion – or several")+'</span>')+CH;
  $$("#jocc [data-v]").forEach(function(x){x.setAttribute("aria-selected",x.getAttribute("aria-pressed"))})}
 function oOpen(o){var d=document.getElementById("jodd");if(!d)return;d.classList.toggle("open",o);$("#jotag").setAttribute("aria-expanded",o)}
 document.addEventListener("click",function(e){if(!e.target.closest)return;var d=document.getElementById("jodd");if(!d)return;
- if(e.target.closest("#jotag")){oOpen(!d.classList.contains("open"));return}
+ if(e.target.closest("#jotag")){var op=!d.classList.contains("open");if(op)try{bOpen(false)}catch(_){}oOpen(op);return}
+ if(e.target.closest("#jbtag"))oOpen(false);
  if(e.target.closest("#jocc [data-v]")){setTimeout(occTag,0);return}
  if(!e.target.closest("#jodd"))oOpen(false)});
 document.addEventListener("keydown",function(e){if(e.key==="Escape")oOpen(false)});
