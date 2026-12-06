@@ -14,7 +14,7 @@ const site = read("data/site.json", {}), cats = read("data/categories.json", [])
 
 // same rules as the shop page (slug(), CATLIST, PRODUCTS)
 const slug = (v, i) => String(v || "").toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "item-" + i;
-const RES = new Set(["admin", "data", "images", "fonts", "videos", "tools", "models", "js", "katalog", "impressum", "datenschutz", "agb", "widerruf", "versand", "404"]);
+const RES = new Set(["admin", "data", "images", "fonts", "videos", "tools", "models", "js", "katalog", "impressum", "datenschutz", "agb", "widerruf", "versand", "404", "just-for-you"]);
 const esc = (s) => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const clip = (s, n) => { s = String(s || "").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1).replace(/\s+\S*$/, "") + "…" : s; };
 
@@ -53,6 +53,8 @@ fs.writeFileSync(path.join(OUT, "index.html"), tpl.replace(/<\/head>/i, '<link r
 
 const statics = [["katalog", "Katalog", "Alle Designobjekte von Kylixe im Überblick."], ["impressum", "Impressum", ""], ["datenschutz", "Datenschutz", ""], ["agb", "AGB", ""], ["widerruf", "Widerrufsbelehrung", ""], ["versand", "Versand & Rückgabe", ""]];
 for (const [s, name, d] of statics) urls.push(page("/" + s + "/", name + " – Kylixe", d || d0, null));
+// custom pieces page – only when switched on in the admin (Startseite → Bereiche)
+if (site.sections && site.sections.jfy === true) urls.push(page("/just-for-you/", "Just for you – Wunschstücke aus Keramik – Kylixe", "Erzähl uns deine Geschichte – wir entwerfen ein Keramikstück, das nur dir gehört: personalisiert, als Variation oder als Unikat 1/1.", null));
 
 const catList = cats.filter((c) => c && c.id && c.active !== false).map((c, i) => ({ id: slug(c.id, i), c }));
 const used = new Set(), cpath = {};
