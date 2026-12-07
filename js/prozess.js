@@ -34,13 +34,18 @@ var gf=(function(){var nf=ni/3,FA=new Float32Array(nf*3),FU=new Float32Array(nf*
  for(k=0;k<ni;k++){var v=I[k],fi=(k/3)|0,fx=FU[fi*3],fy=FU[fi*3+1],fz=FU[fi*3+2],sx=0,sy=0,sz=0;pos[k*3]=P[v*3];pos[k*3+1]=P[v*3+1];pos[k*3+2]=P[v*3+2];
   for(var j=st[v];j<st[v+1];j++){var g=adj[j];if(FU[g*3]*fx+FU[g*3+1]*fy+FU[g*3+2]*fz>=ct){sx+=FA[g*3];sy+=FA[g*3+1];sz+=FA[g*3+2]}}
   var ln=Math.hypot(sx,sy,sz)||1;nrm[k*3]=sx/ln;nrm[k*3+1]=sy/ln;nrm[k*3+2]=sz/ln}
- var G2=new T.BufferGeometry();G2.setAttribute('position',new T.BufferAttribute(pos,3));G2.setAttribute('normal',new T.BufferAttribute(nrm,3));return G2})();
+ var VN=new Float32Array(nv*3),S0=new Float32Array(P),S1=new Float32Array(nv*3),it,v2;for(k=0;k<ni;k++){fi=(k/3)|0;v2=I[k]*3;VN[v2]+=FA[fi*3];VN[v2+1]+=FA[fi*3+1];VN[v2+2]+=FA[fi*3+2]}
+ for(it=0;it<28;it++){S1.fill(0);var CN=new Float32Array(nv);for(k=0;k<ni;k++){var b0=I[k],b1=I[k-k%3+(k%3+1)%3];S1[b0*3]+=S0[b1*3];S1[b0*3+1]+=S0[b1*3+1];S1[b0*3+2]+=S0[b1*3+2];CN[b0]++;S1[b1*3]+=S0[b0*3];S1[b1*3+1]+=S0[b0*3+1];S1[b1*3+2]+=S0[b0*3+2];CN[b1]++}
+  for(k=0;k<nv;k++){var cn=CN[k]||1;S0[k*3]=S0[k*3]*.4+.6*S1[k*3]/cn;S0[k*3+1]=S0[k*3+1]*.4+.6*S1[k*3+1]/cn;S0[k*3+2]=S0[k*3+2]*.4+.6*S1[k*3+2]/cn}}
+ var AOv=new Float32Array(nv);for(k=0;k<nv;k++){var nl=Math.hypot(VN[k*3],VN[k*3+1],VN[k*3+2])||1,cv=((S0[k*3]-P[k*3])*VN[k*3]+(S0[k*3+1]-P[k*3+1])*VN[k*3+1]+(S0[k*3+2]-P[k*3+2])*VN[k*3+2])/nl;AOv[k]=1-Math.min(.55,Math.max(0,cv)*.22)}
+ var ao=new Float32Array(ni);for(k=0;k<ni;k++)ao[k]=AOv[I[k]];
+ var G2=new T.BufferGeometry();G2.setAttribute('position',new T.BufferAttribute(pos,3));G2.setAttribute('normal',new T.BufferAttribute(nrm,3));G2.setAttribute('aAO',new T.BufferAttribute(ao,1));return G2})();
 var VROT=.35;// vase turned so the drawing shows a nice face
 
 /* ---------- renderer ---------- */
-var Rr=new T.WebGLRenderer({antialias:true,alpha:true});Rr.setPixelRatio(Math.min(2,devicePixelRatio||1));Rr.outputEncoding=T.sRGBEncoding;Rr.localClippingEnabled=true;stEl.appendChild(Rr.domElement);
+var Rr=new T.WebGLRenderer({antialias:true,alpha:true});Rr.setPixelRatio(Math.min(2,devicePixelRatio||1));Rr.outputEncoding=T.sRGBEncoding;Rr.toneMapping=T.ACESFilmicToneMapping;Rr.toneMappingExposure=1.0;Rr.shadowMap.enabled=true;Rr.shadowMap.type=T.VSMShadowMap;Rr.localClippingEnabled=true;stEl.appendChild(Rr.domElement);
 var S=new T.Scene(),C=new T.PerspectiveCamera(30,1,1,1e5);
-S.add(new T.HemisphereLight(0xfff3dc,0x263019,.5));var k1=new T.DirectionalLight(0xffe6c2,1);k1.position.set(-220,360,300);S.add(k1);var k2=new T.DirectionalLight(0xdca14c,.55);k2.position.set(260,120,-240);S.add(k2);
+S.add(new T.HemisphereLight(0xfff3dc,0x263019,.5));var k1=new T.DirectionalLight(0xffe6c2,.82);k1.position.set(-220,360,300);k1.castShadow=true;k1.shadow.mapSize.set(1024,1024);k1.shadow.bias=-.0006;k1.shadow.normalBias=.6;k1.shadow.radius=9;k1.shadow.blurSamples=16;var sc1=k1.shadow.camera;sc1.left=-170;sc1.right=170;sc1.top=170;sc1.bottom=-170;sc1.near=50;sc1.far=1200;S.add(k1);(function(){try{var es=new T.Scene(),sg=new T.SphereGeometry(500,32,16),sm2=new T.ShaderMaterial({side:T.BackSide,vertexShader:'varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',fragmentShader:'varying vec3 p;void main(){float h=normalize(p).y;vec3 c=mix(vec3(0.16,0.15,0.11),vec3(1.0,0.95,0.86),smoothstep(-0.25,0.7,h));c+=vec3(1.4,1.25,1.05)*smoothstep(0.92,0.99,dot(normalize(p),normalize(vec3(-0.5,0.7,0.6))));gl_FragColor=vec4(c,1.0);}'});es.add(new T.Mesh(sg,sm2));var pm=new T.PMREMGenerator(Rr);S.environment=pm.fromScene(es,0.02).texture;pm.dispose()}catch(e){}})();var k2=new T.DirectionalLight(0xdca14c,.55);k2.position.set(260,120,-240);S.add(k2);
 var L=function(c){return new T.Color(c).convertSRGBToLinear()};
 var stage=new T.Group();S.add(stage);// everything the viewer turns
 var ZB=0;// drawing base line on the table (towards the viewer)
@@ -141,14 +146,18 @@ var SIL=(function(){var nf=ni/3,FN=new Float32Array(nf*3),FC=new Float32Array(nf
    if(on){var a=EA[e]*3,b=EB[e]*3;arr[n++]=P[a];arr[n++]=P[a+1];arr[n++]=P[a+2];arr[n++]=P[b];arr[n++]=P[b+1];arr[n++]=P[b+2]}}
   pa.needsUpdate=true;edges.geometry.setDrawRange(0,n/3);edges.geometry.computeBoundingSphere()}}})();
 var ghost=new T.Mesh(gf,new T.MeshStandardMaterial({color:L(0xd9cdb5),transparent:true,opacity:0,roughness:.6,side:T.DoubleSide,depthWrite:false}));vase.add(ghost);
-var lh=1.6,wet=L(0x7a746a),dry=L(0xc7b9a2),fired=L(0xb8603a),plane=new T.Plane(new T.Vector3(0,-1,0),0),U={cut:{value:0},dry:{value:1e6},fire:{value:0}};
-var clay=new T.MeshStandardMaterial({color:wet.clone(),roughness:.9,side:T.DoubleSide,clippingPlanes:[plane]});
-clay.onBeforeCompile=function(s){s.uniforms.uCut=U.cut;s.uniforms.uDry=U.dry;s.uniforms.uFire=U.fire;
- s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying float vY;').replace('#include <begin_vertex>','#include <begin_vertex>\nvY=position.y;');
- s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vY;uniform float uCut;uniform float uDry;uniform float uFire;')
- .replace('#include <color_fragment>','#include <color_fragment>\nfloat dr=smoothstep(uDry-18.0,uDry+18.0,vY);diffuseColor.rgb=mix(diffuseColor.rgb,vec3('+dry.r.toFixed(3)+','+dry.g.toFixed(3)+','+dry.b.toFixed(3)+'),dr);float ph=fract(vY/1.6);diffuseColor.rgb*=0.80+0.20*smoothstep(0.0,0.35,ph)*smoothstep(1.0,0.65,ph);')
+var lh=1.6,wet=L(0x7a746a),dry=L(0xc7b9a2),fired=L(0xc46e4c),plane=new T.Plane(new T.Vector3(0,-1,0),0),U={cut:{value:0},dry:{value:1e6},fire:{value:0},layer:{value:.32}};
+var clay=new T.MeshStandardMaterial({color:wet.clone(),roughness:.9,side:T.DoubleSide,clippingPlanes:[plane],clipShadows:true,envMapIntensity:.85});
+clay.onBeforeCompile=function(s){s.uniforms.uCut=U.cut;s.uniforms.uDry=U.dry;s.uniforms.uFire=U.fire;s.uniforms.uLayer=U.layer;
+ s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying float vY;varying vec3 vOP;attribute float aAO;varying float vAO;').replace('#include <begin_vertex>','#include <begin_vertex>\nvY=position.y;vOP=position;vAO=aAO;');
+ s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vY;varying vec3 vOP;varying float vAO;uniform float uCut;uniform float uDry;uniform float uFire;uniform float uLayer;\nfloat kxh(vec3 p){p=fract(p*0.3183099+0.1);p*=17.0;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}\nfloat kxn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);return mix(mix(mix(kxh(i),kxh(i+vec3(1,0,0)),f.x),mix(kxh(i+vec3(0,1,0)),kxh(i+vec3(1,1,0)),f.x),f.y),mix(mix(kxh(i+vec3(0,0,1)),kxh(i+vec3(1,0,1)),f.x),mix(kxh(i+vec3(0,1,1)),kxh(i+vec3(1,1,1)),f.x),f.y),f.z);}')
+ .replace('#include <color_fragment>','#include <color_fragment>\nfloat dr=smoothstep(uDry-18.0,uDry+18.0,vY);diffuseColor.rgb=mix(diffuseColor.rgb,vec3('+dry.r.toFixed(3)+','+dry.g.toFixed(3)+','+dry.b.toFixed(3)+'),dr);float ph=fract(vY/1.6);float aa=clamp(1.0-fwidth(vY/1.6)*1.2,0.0,1.0);diffuseColor.rgb*=1.0-aa*0.07*(1.0-smoothstep(0.0,0.3,ph)*smoothstep(1.0,0.7,ph));float gr=kxn(vOP*0.55)*0.6+kxn(vOP*2.3)*0.4;diffuseColor.rgb*=0.94+0.10*gr;')
+ .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+(kxn(vOP*1.7)-0.5)*0.12,0.0,1.0);')
+ .replace('#include <aomap_fragment>','#include <aomap_fragment>\nreflectedLight.indirectDiffuse*=vAO;reflectedLight.indirectSpecular*=vAO*vAO;reflectedLight.directDiffuse*=mix(1.0,vAO,0.55);')
+ .replace('#include <output_fragment>','{float lu=dot(outgoingLight,vec3(0.299,0.587,0.114));float sh=1.0-smoothstep(0.04,0.42,lu);outgoingLight=mix(outgoingLight,outgoingLight*vec3(1.18,0.93,0.80)+diffuseColor.rgb*0.025,sh*0.7);}\n#include <output_fragment>')
+ .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n{float ph2=fract(vY/1.6),sl=ph2*2.0-1.0,aa2=clamp(1.0-fwidth(vY/1.6)*1.8,0.0,1.0);float dd=sl/sqrt(max(0.35,1.0-sl*sl));vec3 upV=normalize((viewMatrix*vec4(0.0,1.0,0.0,0.0)).xyz);vec3 tv=upV-normal*dot(upV,normal);float side=smoothstep(0.25,0.6,length(tv));vec3 tg=tv/max(length(tv),1e-3);float upF=smoothstep(0.55,0.9,dot(normal,upV));diffuseColor.rgb*=1.0-0.12*upF;normal=normalize(normal+tg*dd*uLayer*aa2*side);}')
  .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vec3(0.93,0.44,0.18)*smoothstep(2.2,0.0,uCut-vY)*0.9;totalEmissiveRadiance+=vec3(0.85,0.28,0.06)*uFire*(0.24+0.1*sin(vY*0.05));')};
-var solid=new T.Mesh(gf,clay);solid.visible=false;vase.add(solid);
+var solid=new T.Mesh(gf,clay);solid.castShadow=true;solid.receiveShadow=true;solid.visible=false;vase.add(solid);
 // nozzle (orange tip + steel throat), lives with the vase
 var V2=T.Vector2,orm=new T.MeshStandardMaterial({color:0xC46837,metalness:.35,roughness:.35}),nz=new T.Group();
 nz.add(new T.Mesh(new T.LatheGeometry([new V2(.8,0),new V2(1.2,0),new V2(3,4),new V2(3,5.5)],32),orm));var nut=new T.Mesh(new T.CylinderGeometry(5,5,4,6),orm);nut.position.y=7.5;nz.add(nut);
@@ -339,7 +348,7 @@ function frame(now){requestAnimationFrame(frame);var dt=last?Math.min(.05,(now-l
  ghost.material.opacity=(t<11.5?.5*sm(9.8,11.2,t):.5*(1-sm(11.5,12.5,t)))*(t>=7?1:0);
  grid.material.opacity=.32*sm(7.6,8.8,t)*(1-sm(11.2,12.2,t));
  // 3 print
- var pp=cl((t-11.8)/6.6);solid.visible=printOn;U.cut.value=printOn?H*pp:-1;plane.constant=printOn&&pp<1?H*pp:1e6;
+ var pp=cl((t-11.8)/6.6);solid.visible=printOn;U.cut.value=printOn&&pp<1?H*pp:1e6;plane.constant=printOn&&pp<1?H*pp:1e6;
  nz.visible=printOn&&pp<1;if(nz.visible){var a2=pp*Math.PI*2*8;var rr=Math.max(0,rad(H*pp,a2)-.6);nz.position.set(rr*Math.cos(a2),H*pp+1.2,rr*Math.sin(a2))}
  var wv=sm(10.8,11.8,t)*(1-sm(23,24,t));wtop.material.opacity=wv;wside.material.opacity=wv;wheel.visible=wv>0;
  var fin=sm(28.6,30,t)*(t<34?1:1-sm(34,35,t));shadow.material.opacity=sm(7.4,8.6,t)*(t<34?1:1-sm(34,35,t))*(1-fin);finSh.set(fin);
