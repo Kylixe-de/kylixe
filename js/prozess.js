@@ -321,7 +321,7 @@ var RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches
 var VIO=null;function visChk(){var b=stEl.getBoundingClientRect(),vh=window.innerHeight||800;VIS=b.bottom>-80&&b.top<vh+80&&b.width>0}visChk();window.addEventListener('scroll',visChk,{passive:true});window.addEventListener('resize',visChk);if(window.IntersectionObserver){VIO=new IntersectionObserver(function(es){es.forEach(function(e){VIS=e.isIntersecting;if(VIS)last=0})},{rootMargin:'80px'});VIO.observe(stEl);SEC.__vio=VIO}
 function frame(now){requestAnimationFrame(frame);var dt=last?Math.min(.05,(now-last)/1000):0;last=now;if(document.hidden||!VIS){last=0;return}
  if(!scrub.drag&&!HOLD&&!RM)clock+=dt;if(clock>=TOTAL)clock=0;var tR=clock,t=tR;
- if(!view.drag&&!view.auto&&now-view.idle>3500)view.auto=true;if(tR<7){view.rot=0;view.el=.62;view.auto=true}else if(view.auto)view.rot+=dt*.18;
+ if(!view.drag&&!view.auto&&now-view.idle>3500)view.auto=true;if(tR<7){view.rot=0;view.el=.62;view.auto=true}else if(view.auto&&!RM)view.rot+=dt*.18;
  stage.rotation.y=view.rot;
  // stage index + sentence + progress
  var si=0;for(var k=0;k<ST.length;k++)if(tR>=ST[k].a)si=k;
