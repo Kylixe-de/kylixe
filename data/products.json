@@ -1,1 +1,30 @@
-[]
+[
+  {
+    "active": true,
+    "id": "test",
+    "category": "vases",
+    "name_en": "Test",
+    "name_de": "Test",
+    "price": 1,
+    "desc_en": "",
+    "desc_de": "",
+    "images": [
+      {
+        "src": "images/products/test-my096agl.jpg",
+        "cutout": false,
+        "thumb": "images/products/test-my096agl-th.jpg"
+      },
+      {
+        "src": "images/products/test-my096j61.jpg",
+        "cutout": false,
+        "thumb": "images/products/test-my096j61-th.jpg"
+      }
+    ],
+    "height_cm": 12,
+    "diameter_cm": 9,
+    "payment_link": "",
+    "pid": "my0932amjiqt5",
+    "kxId": "KX-TEST-001",
+    "url_slug": "test"
+  }
+]
