@@ -113,6 +113,6 @@
     "contact": false,
     "igs": true,
     "prozess": true,
-    "jfy": true
+    "jfy": false
   }
 }
