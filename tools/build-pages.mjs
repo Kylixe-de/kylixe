@@ -6,7 +6,9 @@ import fs from "node:fs";
 import path from "node:path";
 
 const ROOT = process.cwd(), OUT = path.join(ROOT, "_site");
-const SKIP = new Set(["_site", ".git", ".github", "tools", "node_modules"]);
+// only what the site needs is published: these folders and these kinds of root files
+const DIRS = new Set(["admin", "data", "fonts", "images", "js", "models", "videos"]);
+const FILES = /^(CNAME|index\.html|google[0-9a-f]+\.html|.+\.(png|ico|svg|jpe?g|webp|webmanifest|txt|css|js))$/i;
 const read = (f, d) => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, f), "utf8")); } catch (e) { return d; } };
 const domain = (() => { try { return fs.readFileSync(path.join(ROOT, "CNAME"), "utf8").trim() || "kylixe.com"; } catch (e) { return "kylixe.com"; } })();
 const BASE = "https://" + domain;
@@ -21,7 +23,7 @@ const clip = (s, n) => { s = String(s || "").replace(/\s+/g, " ").trim(); return
 fs.rmSync(OUT, { recursive: true, force: true });
 const copy = (src, dst) => {
   for (const e of fs.readdirSync(src, { withFileTypes: true })) {
-    if (src === ROOT && (SKIP.has(e.name) || e.name.startsWith("."))) continue;
+    if (e.name.startsWith(".") || (src === ROOT && !(e.isDirectory() ? DIRS.has(e.name) : FILES.test(e.name)))) continue;
     const s = path.join(src, e.name), d = path.join(dst, e.name);
     if (e.isDirectory()) { fs.mkdirSync(d, { recursive: true }); copy(s, d); } else fs.copyFileSync(s, d);
   }
