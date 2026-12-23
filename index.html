@@ -722,7 +722,7 @@ var KBF=document.createElement("div");KBF.id="kbarf";document.body.appendChild(K
 KB.addEventListener("click",function(){var a=document.getElementById("addcart");if(a&&!a.disabled&&!a.hidden){KSRC=KB;a.click();KSRC=null}var m=document.getElementById("am");m&&!m.hidden&&!KXO&&m.scrollIntoView({block:"center",behavior:"smooth"})});
 function kBar(){var v=document.getElementById("prodview"),a=document.getElementById("addcart"),n=v&&!v.hidden&&find(cur),on=!1;
  if(KMQ.matches&&n&&!n.cs&&a&&!a.hidden&&!a.disabled&&a.offsetHeight){on=a.getBoundingClientRect().top>innerHeight-24;var h='<b>'+(qty>1?qty+" × ":"")+money(pDisc(n))+'</b><i aria-hidden="true"></i><span>'+(kDe()?"In den Warenkorb":"Add to cart")+"</span>";KB._h!==h&&(KB.innerHTML=KB._h=h)}
- KB.classList.toggle("on",on);KBF.classList.toggle("on",on);on?KB.removeAttribute("inert"):KB.setAttribute("inert","")}
+ KB.classList.toggle("on",on);KBF.classList.toggle("on",on);on?KB.removeAttribute("inert"):KB.setAttribute("inert","");KSP&&(!on||KSP.id!==cur)&&KSP.close(1)}
 var kbQ=0;function kBarQ(){kbQ||(kbQ=requestAnimationFrame(function(){kbQ=0;kBar()}))}
 addEventListener("scroll",kBarQ,{passive:!0});addEventListener("resize",kBarQ);addEventListener("load",kBarQ);
 var _rsK=renderShop;renderShop=function(){_rsK.apply(this,arguments);try{kShip()}catch(e){}kBarQ();setTimeout(kBarQ,250)};
@@ -731,15 +731,15 @@ function kDX(q){return[0,-.051,.014,-.028,-.018,.02,.026,-.03,0,-.026][q]||0}
 function kNum(q){var d=kDX(q);var w=q<10?16:q<100?20:26;return'<svg viewBox="'+-w/2+" -8 "+w+' 16" style="width:'+w+'px!important;height:16px!important" aria-hidden="true"><text x="'+d*11+'" y="3.85">'+q+"</text></svg>"}
 function kCount(){var m=cartCount();document.querySelectorAll(".cartlnk").forEach(function(a){var c=a.querySelector(".cnt");if(!m){c&&c.remove();return}c||(c=document.createElement("span"),c.className="cnt",a.appendChild(c));c.innerHTML=kNum(m);a.setAttribute("aria-label",(a.getAttribute("aria-label")||"").replace(/\(\d+\)/,"("+m+")"))})}
 /* clay drop: the counter falls out of the cart */
-function kDrop(q0,q1){if(KRM.matches)return null;var L=[].filter.call(document.querySelectorAll(".cartlnk"),function(a){return a.offsetWidth})[0];if(!L)return null;
+function kDrop(q0,q1,live){if(KRM.matches)return null;var L=[].filter.call(document.querySelectorAll(".cartlnk"),function(a){return a.offsetWidth})[0];if(!L)return null;
  var c=L.querySelector(".cnt"),r=L.getBoundingClientRect(),o=c?c.getBoundingClientRect():null,x=r.left+r.width/2,y=r.top+r.height/2,ph=!!L.closest("#prodview")&&KMQ.matches,off=!o||r.top<6||o.bottom>innerHeight-10,R=ph||off?15:13.4;
- if(off){y=51;if(KMQ.matches)x=innerWidth-51}var by=off?y+R+13:o.top+o.height/2,W=document.documentElement.clientWidth,wd=function(q){return q<10?0:q<100?2:5};
+ live=live&&!off;if(off){y=51;if(KMQ.matches)x=innerWidth-51}var by=off?y+R+13:o.top+o.height/2,W=document.documentElement.clientWidth,wd=function(q){return q<10?0:q<100?2:5};
  var s=document.createElement("div");s.id="kdrop";s.className=(ph||off&&KMQ.matches?"kph":"")+(off?" koff":"");s.setAttribute("aria-hidden","true");
  var bd=function(q,k){return'<rect class="'+k+'" x="'+(x-8-wd(q))+'" y="'+(by-8)+'" width="'+(16+2*wd(q))+'" height="16" rx="8"/>'},tx=function(q,k){return'<text class="'+k+'" x="'+(x+kDX(q)*11)+'" y="'+(by+3.85)+'">'+q+"</text>"};
  s.style.left=x-50+"px";s.innerHTML='<svg viewBox="'+(x-50)+' 0 100 130" style="width:100px;height:130px"><defs><filter id="kgoo" filterUnits="userSpaceOnUse" x="'+(x-40)+'" y="0" width="80" height="150"><feGaussianBlur stdDeviation="3"/><feColorMatrix values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 22 -8"/></filter></defs>'
-  +'<g filter="url(#kgoo)" class="cl"><circle class="s" cx="'+x+'" cy="'+(y+R-6)+'" r="7.5"/><circle class="d" cx="'+x+'" cy="'+by+'" r="8"/></g>'+(q0?bd(q0,"b0"):"")+bd(q1,"b1")+(q0?tx(q0,"t0"):"")+tx(q1,"t1")
-  +'<g class="ct"><circle class="cc" cx="'+x+'" cy="'+y+'" r="'+(R-.6)+'"/><g transform="translate('+(x-8.5)+" "+(y-8.5)+')">'+CARTSVG.replace("<svg ",'<svg width="17" height="17" ')+"</g></g></svg>";
- document.body.appendChild(s);document.documentElement.classList.add("kdropping");return s}
+  +(live?'<clipPath id="kclip"><path clip-rule="evenodd" d="M'+(x-50)+' 0h100v130h-100zM'+(x-R)+" "+y+"a"+R+" "+R+" 0 1 0 "+2*R+" 0a"+R+" "+R+" 0 1 0 "+-2*R+' 0z"/></clipPath><g clip-path="url(#kclip)">':"<g>")+'<g filter="url(#kgoo)" class="cl"><circle class="s" cx="'+x+'" cy="'+(y+R-6)+'" r="7.5"/><circle class="d" cx="'+x+'" cy="'+by+'" r="8"/></g></g>'+(q0?bd(q0,"b0"):"")+bd(q1,"b1")+(q0?tx(q0,"t0"):"")+tx(q1,"t1")
+  +(live?"</svg>":'<g class="ct"><circle class="cc" cx="'+x+'" cy="'+y+'" r="'+(R-.6)+'"/><g transform="translate('+(x-8.5)+" "+(y-8.5)+')">'+CARTSVG.replace("<svg ",'<svg width="17" height="17" ')+"</g></g></svg>");
+ live&&(L.classList.add("knodd"),setTimeout(function(){L.classList.remove("knodd")},1400));document.body.appendChild(s);document.documentElement.classList.add("kdropping");return s}
 /* the olive buy bar turns into "Zur Kasse", the card rises behind it – and back again.
    Only transform and opacity are animated, so it runs on the GPU without layout work. */
 function kMorph(c,src){var W=c.querySelector(".kb"),P=c.querySelector(".kbi"),H=document.documentElement,bar=src===KB,pay=c.querySelector("[data-k=pay]"),no={back:function(){return!1}};
@@ -757,8 +757,33 @@ function kMorph(c,src){var W=c.querySelector(".kb"),P=c.querySelector(".kbi"),H=
   an(W,[{transform:"none"},{transform:"scaleX("+z.sx+")"}],{duration:380,easing:B});an(W,[{opacity:1},{opacity:0}],{duration:90,delay:290});
   an(P,[{transform:tr(0,0)},{transform:tr(0,z.up)}],{duration:380,easing:B});
   an(x[4],[{opacity:1},{opacity:0}],{duration:120});an(x[3],[{opacity:0},{opacity:1}],{duration:160,delay:200});run(x,z,{duration:380,easing:B},1);return!0}}}
+/* buy bar: after adding, it is pulled apart like clay into "Weiter einkaufen" and "Zur Kasse", and closes up again */
+var KSP=null;
+function kSplit(id,less,q0){if(KSP)return;var de=kDe(),H=document.documentElement,d=document.createElement("div"),T=0,Z=0,A=0,END=720,now=0,done=!1,rm=KRM.matches;d.id="ksp";
+ d.innerHTML='<svg aria-hidden="true"><defs><linearGradient id="kspg"><stop offset=".5"/><stop offset=".5"/></linearGradient></defs><path fill="url(#kspg)" stroke="#DCA14C" stroke-width="1.5"/></svg><div class="kbo" aria-hidden="true">'+KB.innerHTML+'</div><button type="button" class="kl"><span>'+(de?"Weiter einkaufen":"Continue shopping")+'</span></button><button type="button" class="kr2"><span>'+(de?"Zur Kasse":"Checkout")+'</span></button><span class="ksr" role="status"></span>';
+ document.body.appendChild(d);var q=function(s){return d.querySelector(s)},L=q(".kl"),R=q(".kr2"),ls=L.firstChild,rs=R.firstChild,lab=q(".kbo"),path=q("path"),st=d.querySelectorAll("stop"),W=d.offsetWidth,
+ rgb=function(c){return(String(c).match(/[\d.]+/g)||[0,0,0]).slice(0,3).map(Number)},c0=rgb(getComputedStyle(R).backgroundColor),c1=rgb(getComputedStyle(L).backgroundColor),
+ seg=function(t,a,b){return Math.min(1,Math.max(0,(t-a)/(b-a)))},out=function(x){return 1-Math.pow(1-x,3)},io=function(x){return x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2},bk=function(x){return 1+2.9*Math.pow(x-1,3)+1.9*Math.pow(x-1,2)},n=function(v){return Math.round(v*100)/100};
+ st[1].setAttribute("stop-color","rgb("+c0+")");
+ /* one shape with a neck that gets thinner, snaps, and settles as two buttons */
+ var draw=function(t){now=t;var g=t<330?30*io(seg(t,0,330)):30-20*bk(seg(t,330,640)),a=.75,b=W-.75,y=.75,h=48.5,r=7.25,c=25,m=W/2,l=m-g/2,e=m+g/2,z=y+h,p,cl="a"+r+" "+r+" 0 0 1 ",
+  rt="H"+(b-r)+cl+r+" "+r+"v"+(h-2*r)+cl+-r+" "+r,lf="H"+(a+r)+cl+-r+" "+-r+"V"+(y+r)+cl+r+" "+-r+"z";
+  if(t<330){var nk=(h/2)*(1-Math.pow(seg(t,0,330),1.6)),k=g>.2?Math.min(22,g*.9+4):0;p="M"+(a+r)+" "+y+"H"+n(l-k)+(k?"C"+n(l-2)+" "+y+" "+n(m-4)+" "+n(c-nk)+" "+n(m)+" "+n(c-nk)+"C"+n(m+4)+" "+n(c-nk)+" "+n(e+2)+" "+y+" "+n(e+k)+" "+y:"")+rt+"H"+n(e+k)+(k?"C"+n(e+2)+" "+z+" "+n(m+4)+" "+n(c+nk)+" "+n(m)+" "+n(c+nk)+"C"+n(m-4)+" "+n(c+nk)+" "+n(l-2)+" "+z+" "+n(l-k)+" "+z:"")+lf}
+  else{var o=20-12*out(seg(t,330,640));l-=.75;e+=.75;p="M"+(a+r)+" "+y+"H"+n(l-o)+"Q"+n(l)+" "+y+" "+n(l)+" "+n(y+o)+"V"+n(z-o)+"Q"+n(l)+" "+z+" "+n(l-o)+" "+z+lf+"M"+n(e+o)+" "+y+rt+"H"+n(e+o)+"Q"+n(e)+" "+z+" "+n(e)+" "+n(z-o)+"V"+n(y+o)+"Q"+n(e)+" "+y+" "+n(e+o)+" "+y+"z"}
+  path.setAttribute("d",p);var f=out(seg(t,300,600));st[0].setAttribute("stop-color","rgb("+c0.map(function(v,i){return Math.round(v+(c1[i]-v)*f)})+")");
+  lab.style.opacity=1-seg(t,0,170);[[ls,400],[rs,440]].forEach(function(v){var x=out(seg(t,v[1],v[1]+280));v[0].style.opacity=x;v[0].style.transform="scale("+n(.92+.08*x)+")"})},
+ play=function(to,sp,cb){cancelAnimationFrame(A);var last=0;A=requestAnimationFrame(function f(ts){last||(last=ts);var x=now+(to>now?1:-1)*Math.min(50,ts-last)*sp;last=ts;x=to>now?Math.min(to,x):Math.max(to,x);draw(x);x===to?cb():A=requestAnimationFrame(f)})};
+ d.classList.add("mv");draw(rm?END:0);H.classList.add("ksplit");setTimeout(function(){d.lastChild.textContent=de?"Im Warenkorb":"In your cart"},60);
+ rm?d.classList.remove("mv"):play(END,1,function(){d.classList.remove("mv")});
+ var drop=kDrop(q0,cartCount(),1),undrop=function(){if(drop){drop.remove();drop=null;H.classList.remove("kdropping")}};
+ drop&&setTimeout(function(){drop&&drop.classList.add("go")},260);Z=setTimeout(undrop,1800);
+ if(less){var m0=document.getElementById("am");m0&&(m0.hidden=!1,m0.textContent=de?"Mehr ist von diesem Stück gerade nicht möglich.":"More of this piece is not possible right now.")}
+ var arm=function(){clearTimeout(T);T=setTimeout(function(){KSP&&KSP.close()},6e3)},hold=function(){clearTimeout(T)};
+ KSP={id:id,close:function(fast){if(done&&!fast)return;done=!0;hold();d.style.pointerEvents="none";var end=function(){if(!KSP)return;cancelAnimationFrame(A);d.remove();H.classList.remove("ksplit");KSP=null;clearTimeout(Z);undrop();renderShop()};fast||rm?end():(d.classList.add("mv"),play(0,1.7,end))}};
+ d.addEventListener("pointerdown",hold);d.addEventListener("pointerup",arm);d.addEventListener("pointercancel",arm);d.addEventListener("focusin",arm);
+ L.addEventListener("click",function(){KSP&&KSP.close(1);go("#all")});R.addEventListener("click",function(){KSP&&KSP.close(1);go("#checkout")});arm()}
 /* card after "add to cart" */
-function kCard(id,n,less,q0,src){src=KSRC||src;var p=find(id);if(!p||KXO)return;KCI=id;var de=kDe(),lang=de?"de":"en",d=document.createElement("div"),f=document.activeElement;d.id="kcart";
+function kCard(id,n,less,q0,src){src=KSRC||src;var p=find(id);if(!p||KXO)return;KCI=id;if(KSRC===KB){kSplit(id,less,q0);return}var de=kDe(),lang=de?"de":"en",d=document.createElement("div"),f=document.activeElement;d.id="kcart";
  d.innerHTML='<div class="kd"></div><div class="kc" role="dialog" aria-modal="true" aria-labelledby="kch" tabindex="-1"><div class="kb" aria-hidden="true"><div class="kbi"></div><div class="kbe"></div></div><span class="kg" aria-hidden="true"></span><div class="kh"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><path d="M7.4 12.4l3.1 3.1 6.2-6.7"/></svg><b id="kch">'+(de?"Im Warenkorb":"In your cart")+'</b><button type="button" class="kx-x" aria-label="'+(de?"Schließen":"Close")+'">✕</button></div>'
   +'<div class="kp"><div class="kw"><div class="kv">'+v0(p)+'</div><svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="34"/></svg></div><div class="kn"><b>'+esc(p.n[lang])+"</b><span>"+n+(de?" Stück":n>1?" pieces":" piece")+'</span></div><em>'+money(pDisc(p)*n)+"</em></div>"
   +(less?'<p class="kl">'+(de?"Mehr ist von diesem Stück gerade nicht möglich.":"More of this piece is not possible right now.")+"</p>":"")
@@ -1167,6 +1192,16 @@ html body .cartlnk .cnt{position:absolute;left:50%;top:calc(100% - 4px);transfor
 #cartview .sum.cs{max-width:none;margin:0;padding:0;background:none!important;border-radius:0}#cartview .sum .r{padding:9px 0;font:400 14.5px/1.2 Montserrat,Arial,sans-serif}#cartview .sum .r span{opacity:.85}#cartview .sum .tot{margin-top:10px;padding:18px 0 20px;border-top:1px solid rgba(220,161,76,.6);font:500 20px/1.1 Quicksand,Arial,sans-serif}#cartview .sum .tot span{opacity:1}
 #cartview .ke .btn{border:1.5px solid #DCA14C!important;background:var(--kp)!important;color:var(--kt)!important}#cartview .sum .r span{white-space:nowrap}#cartview .sum .btn{width:100%;height:52px;margin:0;border:1.5px solid #DCA14C!important;border-radius:8px;background:var(--kp)!important;color:var(--kt)!important;font:500 16px/1 Quicksand,Arial,sans-serif;display:flex;align-items:center;justify-content:center}#cartview .clr{margin:14px auto 0;padding:8px 14px;font-size:13px}
 @media (max-width:360px){#cartview .sum .r:not(.tot){font-size:12px}#cartview h1{font-size:13px!important;letter-spacing:.1em;margin-left:34px!important;margin-right:34px!important}}
-@media (prefers-reduced-motion:reduce){.kin.in>*{animation:none}}</style>
+@media (prefers-reduced-motion:reduce){.kin.in>*{animation:none}}
+/* split buy bar */
+html.ksplit #kbar{visibility:hidden!important;transition:none!important}
+#ksp{--kp:#263019;--kt:#F3E3C3;position:fixed;z-index:61;left:44px;right:44px;bottom:calc(20px + env(safe-area-inset-bottom,0px));height:50px;display:flex;gap:10px;font:500 15px/1 Quicksand,Arial,sans-serif;contain:layout style}
+#ksp button{position:relative;box-sizing:border-box;flex:1 1 0;min-width:0;height:50px;margin:0;padding:0 4px;border:1.5px solid #DCA14C;border-radius:8px;background:var(--card);color:var(--ink);font:inherit;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}#ksp .kr2{background:var(--kp);color:var(--kt)}#ksp button>span{display:block}#ksp button:active>span{opacity:.7!important}
+#ksp svg{position:absolute;inset:0;width:100%;height:50px;overflow:visible;display:none}#ksp.mv svg{display:block}#ksp.mv button{background:none;border-color:transparent!important}
+#ksp .kbo{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:13px;font-size:16px;letter-spacing:.01em;color:var(--kt);pointer-events:none;white-space:nowrap}#ksp:not(.mv) .kbo{display:none}#ksp .kbo b{font-weight:500}#ksp .kbo i{width:5px;height:5px;border-radius:50%;background:#DCA14C}
+#ksp .ksr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #ksp{--kp:#F3E3C3;--kt:#263019}}:root[data-theme=dark] #ksp{--kp:#F3E3C3;--kt:#263019}
+@media (min-width:460px){#ksp{left:0;right:0;margin:0 auto;width:360px}}@media (max-width:374px){#ksp{font-size:13.5px}}@media (max-width:350px){#ksp{left:30px;right:30px;font-size:13px}}
+.cartlnk.knodd{animation:knod .5s .91s both}</style>
 </body>
 </html>
