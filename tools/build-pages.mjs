@@ -90,6 +90,8 @@ if (!site.products_hidden) {
     // Availability is not known at build time: the shop page adds InStock/OutOfStock live from the stock.
     const linked = !!(x.e.pid || x.e.kxId), soonP = x.e.coming_soon === true || mode !== "normal";
     if (linked && !soonP && Number(x.e.price) > 0) ld.offers = { "@type": "Offer", price: Number(x.e.price).toFixed(2), priceCurrency: site.currency || "EUR", url: BASE + rel };
+    // test product: page works by direct link, but no search engine and not in the sitemap
+    if (x.e.test === true) { page(rel, name + " – Kylixe", "", null, '<meta name="robots" content="noindex,nofollow">'); continue; }
     const ldTag = '<script type="application/ld+json">' + JSON.stringify(ld).replace(/</g, "\\u003c") + "</script>" + (kw.length ? '<meta name="keywords" content="' + esc(kw.join(", ")) + '">' : "");
     urls.push(page(rel, name + " – Kylixe", clip(x.e.desc_de || x.e.desc_en || d0, 160), img && img.src, ldTag));
   }
