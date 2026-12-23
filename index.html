@@ -727,15 +727,15 @@ var kbQ=0;function kBarQ(){kbQ||(kbQ=requestAnimationFrame(function(){kbQ=0;kBar
 addEventListener("scroll",kBarQ,{passive:!0});addEventListener("resize",kBarQ);addEventListener("load",kBarQ);
 var _rsK=renderShop;renderShop=function(){_rsK.apply(this,arguments);try{kShip()}catch(e){}kBarQ();setTimeout(kBarQ,250)};
 /* cart counter: digits are centred by their visual weight, not by the glyph box */
-var KDX=[0,-.051,.014,-.028,-.018,.02,.026,-.03,0,-.026];
-function kNum(q){var d=q<10?KDX[q]:0;var w=q<10?16:q<100?20:26;return'<svg viewBox="'+-w/2+" -8 "+w+' 16" style="width:'+w+'px!important;height:16px!important" aria-hidden="true"><text x="'+d*11+'" y="3.85">'+q+"</text></svg>"}
+function kDX(q){return[0,-.051,.014,-.028,-.018,.02,.026,-.03,0,-.026][q]||0}
+function kNum(q){var d=kDX(q);var w=q<10?16:q<100?20:26;return'<svg viewBox="'+-w/2+" -8 "+w+' 16" style="width:'+w+'px!important;height:16px!important" aria-hidden="true"><text x="'+d*11+'" y="3.85">'+q+"</text></svg>"}
 function kCount(){var m=cartCount();document.querySelectorAll(".cartlnk").forEach(function(a){var c=a.querySelector(".cnt");if(!m){c&&c.remove();return}c||(c=document.createElement("span"),c.className="cnt",a.appendChild(c));c.innerHTML=kNum(m);a.setAttribute("aria-label",(a.getAttribute("aria-label")||"").replace(/\(\d+\)/,"("+m+")"))})}
 /* clay drop: the counter falls out of the cart */
 function kDrop(q0,q1){if(KRM.matches)return null;var L=[].filter.call(document.querySelectorAll(".cartlnk"),function(a){return a.offsetWidth})[0];if(!L)return null;
  var c=L.querySelector(".cnt"),r=L.getBoundingClientRect(),o=c?c.getBoundingClientRect():null,x=r.left+r.width/2,y=r.top+r.height/2,ph=!!L.closest("#prodview")&&KMQ.matches,off=!o||r.top<6||o.bottom>innerHeight-10,R=ph||off?15:13.4;
  if(off){y=51;if(KMQ.matches)x=innerWidth-51}var by=off?y+R+13:o.top+o.height/2,W=document.documentElement.clientWidth,wd=function(q){return q<10?0:q<100?2:5};
  var s=document.createElement("div");s.id="kdrop";s.className=(ph||off&&KMQ.matches?"kph":"")+(off?" koff":"");s.setAttribute("aria-hidden","true");
- var bd=function(q,k){return'<rect class="'+k+'" x="'+(x-8-wd(q))+'" y="'+(by-8)+'" width="'+(16+2*wd(q))+'" height="16" rx="8"/>'},tx=function(q,k){return'<text class="'+k+'" x="'+(x+(q<10?KDX[q]*11:0))+'" y="'+(by+3.85)+'">'+q+"</text>"};
+ var bd=function(q,k){return'<rect class="'+k+'" x="'+(x-8-wd(q))+'" y="'+(by-8)+'" width="'+(16+2*wd(q))+'" height="16" rx="8"/>'},tx=function(q,k){return'<text class="'+k+'" x="'+(x+kDX(q)*11)+'" y="'+(by+3.85)+'">'+q+"</text>"};
  s.style.left=x-50+"px";s.innerHTML='<svg viewBox="'+(x-50)+' 0 100 130" style="width:100px;height:130px"><defs><filter id="kgoo" filterUnits="userSpaceOnUse" x="'+(x-40)+'" y="0" width="80" height="150"><feGaussianBlur stdDeviation="3"/><feColorMatrix values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 22 -8"/></filter></defs>'
   +'<g filter="url(#kgoo)" class="cl"><circle class="s" cx="'+x+'" cy="'+(y+R-6)+'" r="7.5"/><circle class="d" cx="'+x+'" cy="'+by+'" r="8"/></g>'+(q0?bd(q0,"b0"):"")+bd(q1,"b1")+(q0?tx(q0,"t0"):"")+tx(q1,"t1")
   +'<g class="ct"><circle class="cc" cx="'+x+'" cy="'+y+'" r="'+(R-.6)+'"/><g transform="translate('+(x-8.5)+" "+(y-8.5)+')">'+CARTSVG.replace("<svg ",'<svg width="17" height="17" ')+"</g></g></svg>";
@@ -797,6 +797,8 @@ function kCarUI(){var v=document.getElementById("cartview"),c=v.querySelector(".
  c.addEventListener("keydown",function(e){var d="ArrowRight"===e.key?1:"ArrowLeft"===e.key?-1:0;if(!d)return;e.preventDefault();var i=S.findIndex(function(x){return x.dataset.kid===KCI}),b=S[i+d];b&&(b.focus({preventScroll:!0}),c.scrollTo({left:mid(b),behavior:"smooth"}))});
  pos();window.ResizeObserver&&new ResizeObserver(function(){c.clientWidth!==W&&pos()}).observe(c)}
 var _rsC=renderShop;renderShop=function(){_rsC.apply(this,arguments);try{kCarUI()}catch(e){}};
+/* the first render ran before this block was defined: complete it now */
+[kShip,kCarUI,kBarQ].forEach(function(f){try{f()}catch(e){}});
 
 /* ===== Just for you (Wunschstück-Anfrage) ===== */
 (function(){
