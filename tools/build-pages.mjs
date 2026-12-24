@@ -49,12 +49,15 @@ function page(rel, title, desc, image, extra) {
   return url;
 }
 
+// shop not open yet (catalogue hidden or "Coming soon"): shop pages stay out of search engines and the sitemap, no prices or pictures in them
+const CLOSED = !!((site.sections && site.sections.catalog === false) || (site.soon && site.soon.mode === "soon"));
+const NOX = '<meta name="robots" content="noindex,nofollow">';
 const urls = [BASE + "/"];
 // root page gets a canonical too
 fs.writeFileSync(path.join(OUT, "index.html"), tpl.replace(/<\/head>/i, '<link rel="canonical" href="' + BASE + '/"></head>'));
 
 const statics = [["katalog", "Katalog", "Alle Designobjekte von Kylixe im Überblick."], ["impressum", "Impressum", ""], ["datenschutz", "Datenschutz", ""], ["agb", "AGB", ""], ["widerruf", "Widerrufsbelehrung", ""], ["versand", "Versand & Rückgabe", ""]];
-for (const [s, name, d] of statics) urls.push(page("/" + s + "/", name + " – Kylixe", d || d0, null));
+for (const [s, name, d] of statics) if (CLOSED && s === "katalog") page("/" + s + "/", name + " – Kylixe", "", null, NOX); else urls.push(page("/" + s + "/", name + " – Kylixe", d || d0, null));
 // custom pieces page – only when switched on in the admin (Startseite → Bereiche)
 if (site.sections && site.sections.jfy === true) urls.push(page("/just-for-you/", "Just for you – Wunschstücke aus Keramik – Kylixe", "Erzähl uns deine Geschichte – wir entwerfen ein Keramikstück, das nur dir gehört: personalisiert, als Variation oder als Unikat 1/1.", null));
 
@@ -66,7 +69,7 @@ for (const x of catList) {
   used.add(k); cpath[x.id] = k;
   const name = x.c.name_de || x.c.name_en || x.id;
   const desc = clip(x.c.text_de || (name + " aus hochwertiger Design-Keramik von Kylixe – einzigartige Stücke für dein Zuhause."), 160);
-  urls.push(page("/" + k + "/", name + " – Kylixe", desc, x.c.image && !/\.svg$/i.test(x.c.image) ? x.c.image : null));
+  if (CLOSED) page("/" + k + "/", "Kylixe", "", null, NOX); else urls.push(page("/" + k + "/", name + " – Kylixe", desc, x.c.image && !/\.svg$/i.test(x.c.image) ? x.c.image : null));
 }
 if (!site.products_hidden) {
   const plist = prods.filter((e) => e && e.active !== false && (e.name_en || e.name_de)).map((e, i) => ({ id: slug(e.id || e.name_en || e.name_de, i), e }));
@@ -93,7 +96,7 @@ if (!site.products_hidden) {
     const linked = !!(x.e.pid || x.e.kxId), soonP = x.e.coming_soon === true || mode !== "normal";
     if (linked && !soonP && Number(x.e.price) > 0) ld.offers = { "@type": "Offer", price: Number(x.e.price).toFixed(2), priceCurrency: site.currency || "EUR", url: BASE + rel };
     // test product: page works by direct link, but no search engine and not in the sitemap
-    if (x.e.test === true) { page(rel, name + " – Kylixe", "", null, '<meta name="robots" content="noindex,nofollow">'); continue; }
+    if (CLOSED || x.e.test === true) { page(rel, CLOSED ? "Kylixe" : name + " – Kylixe", "", null, NOX); continue; }
     const ldTag = '<script type="application/ld+json">' + JSON.stringify(ld).replace(/</g, "\\u003c") + "</script>" + (kw.length ? '<meta name="keywords" content="' + esc(kw.join(", ")) + '">' : "");
     urls.push(page(rel, name + " – Kylixe", clip(x.e.desc_de || x.e.desc_en || d0, 160), img && img.src, ldTag));
   }
