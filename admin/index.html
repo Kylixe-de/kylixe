@@ -315,7 +315,7 @@ function paneContact(){
  var s=S.site,lg=S.site.legal=S.site.legal||{};
  return '<h1>Kontakt & Versand</h1><p class="sub">Kontaktwege, Versandkosten und -zeiten sowie Zahlungseinstellungen.</p>'
  +'<h2>Kontakt</h2><div class="card">'+field("WhatsApp-Nummer (ohne + und Leerzeichen, z. B. 4915112345678)",inp("site.whatsapp",s.whatsapp))+field("Instagram-Name (ohne @)",inp("site.instagram_handle",s.instagram_handle))+'<p class="hint">Die neuesten 6 Beiträge erscheinen automatisch auf der Startseite (über Behold und den Worker, Aktualisierung etwa einmal am Tag). Ohne Beiträge bleibt der Bereich ausgeblendet. Ein- und ausblenden unter Startseite → Bereiche.</p>'+field("Google-Bewertungslink (optional)",inp("site.google_review_url",s.google_review_url))+'</div>'
- +'<h2>Versand</h2><div class="card"><div class="two">'+field("Versandkosten",inp("site.shipping_cost",s.shipping_cost,"number"))+field("Währung",inp("site.currency",s.currency))+'</div>'+field("Bearbeitungs- und Herstellungszeit (z. B. 2–4 Werktage)",inp("site.legal.processing_time",lg.processing_time))+field("Lieferzeit (z. B. 3–7 Werktage)",inp("site.legal.delivery_time",lg.delivery_time))+'</div>'
+ +'<h2>Versand</h2><div class="card"><div class="two">'+field("Versandkosten",inp("site.shipping_cost",s.shipping_cost,"number"))+field("Währung",inp("site.currency",s.currency))+'</div>'+field("Zusätzliche Herstellungszeit (leer lassen, wenn die Lieferzeit schon alles enthält)",inp("site.legal.processing_time",lg.processing_time))+field("Lieferzeit ab Zahlungseingang (z. B. 3–7 Werktage)",inp("site.legal.delivery_time",lg.delivery_time))+'</div>'
  +'<h2>Zahlung & Technik</h2><div class="card">'+field("Stripe-Publishable-Key für Zahlung auf der Seite (pk_live_… oder pk_test_…)",inp("site.stripe_pk",s.stripe_pk))+field("Link zum Bestellungsdienst (Worker)",inp("site.orders_api",s.orders_api))+'<p class="hint">Nur ändern, wenn du den Stripe-Schlüssel oder den Worker-Link austauschst.</p></div>';
 }
 function pairP(label,path,ph,area){var v=getp(S.site,path)||{};var f=function(p,x,h){return area?'<textarea data-b="'+p+'" placeholder="'+esc(h)+'" rows="2">'+esc(x||"")+'</textarea>':'<input type="text" data-b="'+p+'" value="'+esc(x||"")+'" placeholder="'+esc(h)+'">'};return '<div class="two" style="margin-top:8px">'+field("English",f("site."+path+".en",v.en,ph.en))+field("Deutsch",f("site."+path+".de",v.de,ph.de))+'</div>'}
@@ -351,12 +351,12 @@ function rdList(){var s=S.site,im=s.impressum||{},lg=s.legal||{},x=s.sections||{
  var need={name:"Name",street:"Straße und Hausnummer",zip_city:"PLZ und Ort",country:"Land",email:"E-Mail"},ms=Object.keys(need).filter(function(k){return !v(im[k])}).map(function(k){return need[k]});
  var g="Rechtliches";
  if(ms.length)add(g,"bad","Impressum unvollständig","Es fehlt: "+ms.join(", ")+". Eintragen im Produktionssystem (Einstellungen → Firmendaten).","law");else add(g,"ok","Impressum ausgefüllt","","law");
- if(!v(im.phone))add(g,"warn","Keine Telefonnummer im Impressum","Prüfen, ob E-Mail als schneller Kontaktweg reicht.","law");
+ if(!v(im.phone))add(g,"bad","Geschäftliche Telefonnummer fehlt","Vor dem Start eintragen. Sie erscheint dann von selbst im Impressum und in der Widerrufsbelehrung.","law");
  add(g,ms.length?"bad":"ok",ms.length?"Datenschutz, AGB und Widerruf zeigen Platzhalter":"Datenschutz, AGB und Widerruf ohne Platzhalter für Firmendaten",ms.length?"Sie übernehmen die Daten aus dem Impressum.":"","law");
  if(!v(lg.care_note))add(g,"bad","Pflegehinweis fehlt","In den AGB steht sonst ein Platzhalter.","law");
  g="Versand";
  var sc=parseFloat(s.shipping_cost);add(g,isFinite(sc)&&sc>=0?"ok":"bad",isFinite(sc)&&sc>=0?"Versandkosten eingetragen":"Versandkosten fehlen",isFinite(sc)?pxEur(sc)+" €":"","contact");
- add(g,v(lg.processing_time)?"ok":"bad",v(lg.processing_time)?"Herstellungszeit eingetragen":"Herstellungszeit fehlt",v(lg.processing_time),"contact");
+ if(v(lg.processing_time))add(g,"warn","Herstellungszeit eingetragen","Sie wird auf der Produktseite zur Lieferzeit addiert. AGB und Versandseite nennen nur die Lieferzeit.","contact");
  add(g,v(lg.delivery_time)?"ok":"bad",v(lg.delivery_time)?"Lieferzeit eingetragen":"Lieferzeit fehlt",v(lg.delivery_time),"contact");
  g="Zahlung und Bestand";var pk=v(s.stripe_pk);
  if(/^pk_live_/.test(pk))add(g,"ok","Stripe-Schlüssel ist live","Das prüft nur den Schlüssel. Ob Zahlungen ankommen, zeigt erst ein Testkauf.","contact");else if(/^pk_test_/.test(pk))add(g,"bad","Stripe ist im Testmodus","Es kommt noch kein echtes Geld an. Erst kurz vor dem Start auf Live umstellen.","contact");else add(g,"bad","Stripe-Schlüssel fehlt","","contact");
