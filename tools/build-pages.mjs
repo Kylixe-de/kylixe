@@ -8,7 +8,7 @@ import path from "node:path";
 const ROOT = process.cwd(), OUT = path.join(ROOT, "_site");
 // only what the site needs is published: these folders and these kinds of root files
 const DIRS = new Set(["admin", "data", "fonts", "images", "js", "models", "videos"]);
-const FILES = /^(CNAME|index\.html|google[0-9a-f]+\.html|.+\.(png|ico|svg|jpe?g|webp|webmanifest|txt|css|js))$/i;
+const FILES = /^(CNAME|index\.html|google[0-9a-f]+\.html|.+\.(png|ico|svg|jpe?g|webp|webmanifest|css|js))$/i;
 const read = (f, d) => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, f), "utf8")); } catch (e) { return d; } };
 const domain = (() => { try { return fs.readFileSync(path.join(ROOT, "CNAME"), "utf8").trim() || "kylixe.com"; } catch (e) { return "kylixe.com"; } })();
 const BASE = "https://" + domain;
