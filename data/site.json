@@ -61,19 +61,23 @@
     "https://www.instagram.com/kylixecom?hvrq=MW9mejJ0cXgzNjk1Yg%3D%3D&utm_source=qr"
   ],
   "impressum": {
-    "name": "",
-    "representative": "",
-    "street": "",
-    "zip_city": "",
-    "country": "",
-    "email": "",
+    "name": "Kylixe – Ahmed Mohamed",
+    "representative": "Ahmed Mohamed",
+    "street": "Steinfurtweg 41",
+    "zip_city": "44379 Dortmund",
+    "country": "Deutschland",
+    "email": "info@kylixe.com",
     "phone": "",
     "vat_id": "",
     "w_id": "",
     "court": "",
     "reg_no": ""
   },
-  "legal": {},
+  "legal": {
+    "delivery_time": "3–7 Werktage",
+    "privacy_date": "24.12.2026",
+    "care_note": "Mit einem weichen, leicht feuchten Tuch reinigen, nicht in die Spülmaschine"
+  },
   "soon": {
     "mode": "",
     "notify": true,

@@ -1,6 +1,7 @@
 [
   {
     "active": true,
+    "test": true,
     "id": "test",
     "category": "vases",
     "name_en": "Test",
