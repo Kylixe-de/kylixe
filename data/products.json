@@ -1,7 +1,6 @@
 [
   {
     "active": true,
-    "test": true,
     "id": "test",
     "category": "vases",
     "name_en": "Test",
@@ -27,5 +26,89 @@
     "pid": "my0932amjiqt5",
     "kxId": "KX-TEST-001",
     "url_slug": "test"
+  },
+  {
+    "active": true,
+    "id": "testvase-a-kauf",
+    "category": "vases",
+    "name_en": "Testvase A (Kauf)",
+    "name_de": "Testvase A (Kauf)",
+    "price": 5,
+    "desc_en": "",
+    "desc_de": "",
+    "images": [
+      {
+        "src": "images/products/testvase-a-kauf-my1ky1y6.jpg",
+        "cutout": false,
+        "thumb": "images/products/testvase-a-kauf-my1ky1y6-th.jpg"
+      },
+      {
+        "src": "images/products/testvase-a-kauf-my1ky9av.jpg",
+        "cutout": false,
+        "thumb": "images/products/testvase-a-kauf-my1ky9av-th.jpg"
+      }
+    ],
+    "height_cm": 18,
+    "diameter_cm": 9,
+    "payment_link": "",
+    "pid": "my1kva9m9iihu",
+    "kxId": "KX-TEST-A",
+    "url_slug": "testvase-a-kauf"
+  },
+  {
+    "active": true,
+    "id": "testschale-b-rueckgabe",
+    "category": "vases",
+    "name_en": "Testschale B (Rückgabe)",
+    "name_de": "Testschale B (Rückgabe)",
+    "price": 7.5,
+    "desc_en": "",
+    "desc_de": "",
+    "images": [
+      {
+        "src": "images/products/testschale-b-rueckgabe-my1kzeih.jpg",
+        "cutout": false,
+        "thumb": "images/products/testschale-b-rueckgabe-my1kzeih-th.jpg"
+      },
+      {
+        "src": "images/products/testschale-b-rueckgabe-my1kzsu6.jpg",
+        "cutout": false,
+        "thumb": "images/products/testschale-b-rueckgabe-my1kzsu6-th.jpg"
+      }
+    ],
+    "height_cm": 6,
+    "diameter_cm": 16,
+    "payment_link": "",
+    "pid": "my1kvbenfv0we",
+    "kxId": "KX-TEST-B",
+    "url_slug": "testschale-b-rueckgabe"
+  },
+  {
+    "active": true,
+    "id": "testbecher-c-widerruf",
+    "category": "cups",
+    "name_en": "Testbecher C (Widerruf)",
+    "name_de": "Testbecher C (Widerruf)",
+    "price": 9.9,
+    "desc_en": "",
+    "desc_de": "",
+    "images": [
+      {
+        "src": "images/products/testbecher-c-widerruf-my1l0kt4.jpg",
+        "cutout": false,
+        "thumb": "images/products/testbecher-c-widerruf-my1l0kt4-th.jpg"
+      },
+      {
+        "src": "images/products/testbecher-c-widerruf-my1l0wz1.jpg",
+        "cutout": false,
+        "thumb": "images/products/testbecher-c-widerruf-my1l0wz1-th.jpg"
+      }
+    ],
+    "height_cm": 9.5,
+    "diameter_cm": 8,
+    "payment_link": "",
+    "pid": "my1kvc2t700u2",
+    "kxId": "KX-TEST-C",
+    "url_slug": "testbecher-c-widerruf"
   }
 ]
