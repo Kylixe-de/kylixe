@@ -4,12 +4,12 @@ window.KylixeProzess=function(SEC,BUF){
 var T=THREE,stEl=SEC.querySelector('.pz-stage'),sayEl=SEC.querySelector('.pz-say'),barEl=SEC.querySelector('.pz-scrub'),kilnEl=SEC.querySelector('.pz-kiln');var LST=null,LSTlg='';var SFk='';function sayFit(){var w=sayEl.clientWidth,k=curLg+w;if(!w||k===SFk)return;SFk=k;var m=document.createElement('span');m.style.cssText='position:absolute;visibility:hidden;left:0;top:0;width:'+w+'px;opacity:0;filter:none;transform:none';sayEl.appendChild(m);var h=0;ST.forEach(function(x){m.textContent=x.say[curLg];h=Math.max(h,m.offsetHeight)});sayEl.removeChild(m);sayEl.style.minHeight=h+'px'}function pzList(){sayFit();if(!LST){LST=document.createElement('div');LST.className='pz-list';LST.setAttribute('aria-hidden','true');barEl.parentNode.insertBefore(LST,barEl)}if(LSTlg!==curLg){LSTlg=curLg;LST.innerHTML='<i class=pz-ind></i>';ST.forEach(function(x){var e=document.createElement('p');e.textContent=x.say[curLg];LST.appendChild(e)})}var ps=LST.querySelectorAll('p');ps.forEach(function(e,i){e.className=i<curSt?'past':(i===curSt?'on':'')});var a=ps[curSt],ind=LST.firstChild;if(a&&ind){ind.style.transform='translateY('+a.offsetTop+'px)';ind.style.height=a.offsetHeight+'px'}}window.addEventListener('resize',function(){if(LST){LSTlg='';SFk='';pzList()}});
 /* ---------- timeline (seconds) ---------- */
 var ST=[
- {a:0,   b:7,   say:{de:'Jede Vision entspringt einer feinen Linie auf Papier – geformt durch ungeteilte Hingabe.',en:'Every vision springs from a fine line on paper – shaped by undivided devotion.'}},
- {a:7,   b:11.5,say:{de:'Digitale Vollendung übersetzt unsere Entwürfe in kompromisslose Präzision.',en:'Digital perfection translates our designs into uncompromising precision.'}},
- {a:11.5,b:19,  say:{de:'Durch modernsten 3D-Druck entsteht aus erlesenem Ton das scheinbar Unmögliche.',en:'State-of-the-art 3D printing turns exquisite clay into the seemingly impossible.'}},
- {a:19,  b:23,  say:{de:'In erhabener Stille reifen die Unikate bis zur vollkommenen Trocknung.',en:'In sublime stillness, each one-of-a-kind piece matures until perfectly dry.'}},
- {a:23,  b:29,  say:{de:'Vollendet im Feuer, nach dem zeitlosen Wissen unserer Ahnen – geschaffen für die Ewigkeit.',en:'Perfected in fire, by the timeless knowledge of our ancestors – made for eternity.'}},
- {a:29,  b:35,  say:{de:'Und nun sind sie bereit, ein neues Zuhause zu veredeln.',en:'And now they are ready to grace a new home.'}}];
+ {a:0,   b:7,   say:{de:'Am Anfang steht eine Skizze auf Papier.',en:'We start with a sketch on paper.'}},
+ {a:7,   b:11.5,say:{de:'Am Bildschirm feilen wir an jeder Kante.',en:'On screen, we refine every edge.'}},
+ {a:11.5,b:19,  say:{de:'Der Drucker legt den Ton auf, Schicht für Schicht.',en:'The printer lays down the clay, layer by layer.'}},
+ {a:19,  b:23,  say:{de:'Dann trocknet er. Ganz langsam.',en:'Then it dries. Slowly.'}},
+ {a:23,  b:29,  say:{de:'Im Ofen wird aus Ton Keramik.',en:'In the kiln, clay becomes ceramic.'}},
+ {a:29,  b:35,  say:{de:'Und wo wird dein Stück einmal stehen?',en:'And where will your piece find a home?'}}];
 var TOTAL=35;
 var tkEl=SEC.querySelector('.pz-tk'),flEl=SEC.querySelector('.pz-fl'),scrub={drag:false};
 function seekX(e){var b=barEl.getBoundingClientRect();clock=cl((e.clientX-b.left)/b.width)*TOTAL*.9999}
