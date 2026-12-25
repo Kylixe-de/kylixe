@@ -56,7 +56,7 @@ const urls = [BASE + "/"];
 // root page gets a canonical too
 fs.writeFileSync(path.join(OUT, "index.html"), tpl.replace(/<\/head>/i, '<link rel="canonical" href="' + BASE + '/"></head>'));
 
-const statics = [["katalog", "Katalog", "Alle Designobjekte von Kylixe im Überblick."], ["impressum", "Impressum", ""], ["datenschutz", "Datenschutz", ""], ["agb", "AGB", ""], ["widerruf", "Widerrufsbelehrung", ""], ["widerrufen", "Vertrag widerrufen", ""], ["versand", "Versand & Rückgabe", ""]];
+const statics = [["katalog", "Katalog", "Alle Designobjekte von Kylixe im Überblick."], ["impressum", "Impressum", "Anbieterkennzeichnung und Kontakt von Kylixe, Keramik aus Dortmund."], ["datenschutz", "Datenschutz", "Welche Daten Kylixe verarbeitet und welche Rechte du hast."], ["agb", "AGB", "Allgemeine Geschäftsbedingungen für Bestellungen bei Kylixe."], ["widerruf", "Widerrufsbelehrung", "Dein Widerrufsrecht bei Kylixe: Frist, Ablauf und Muster-Formular."], ["widerrufen", "Vertrag widerrufen", "Vertrag online widerrufen: Hier kannst du deine Bestellung bei Kylixe widerrufen."], ["versand", "Versand & Rückgabe", "Versandkosten, Lieferzeiten und Rückgabe bei Kylixe."]];
 for (const [s, name, d] of statics) if (CLOSED && s === "katalog") page("/" + s + "/", name + " – Kylixe", "", null, NOX); else urls.push(page("/" + s + "/", name + " – Kylixe", d || d0, null));
 // custom pieces page – only when switched on in the admin (Startseite → Bereiche)
 if (site.sections && site.sections.jfy === true) urls.push(page("/just-for-you/", "Just for you – Wunschstücke aus Keramik – Kylixe", "Erzähl uns deine Geschichte – wir entwerfen ein Keramikstück, das nur dir gehört: personalisiert, als Variation oder als Unikat 1/1.", null));
@@ -64,7 +64,10 @@ if (site.sections && site.sections.jfy === true) urls.push(page("/just-for-you/"
 // own page "Über uns" (folder ueber-uns): works by direct link, but stays out of search engines until sections.aboutpage is true
 if (site.sections && site.sections.aboutpage === true) {
   const f = path.join(OUT, "ueber-uns", "index.html"), u = BASE + "/ueber-uns/";
-  fs.writeFileSync(f, fs.readFileSync(f, "utf8").replace('<meta name="robots" content="noindex,nofollow">', '<link rel="canonical" href="' + u + '">'));
+  let h = fs.readFileSync(f, "utf8").replace('<meta name="robots" content="noindex,nofollow">', '<link rel="canonical" href="' + u + '">');
+  // shop still closed: the button at the end leads to the home page, not to an empty catalogue
+  if (CLOSED) h = h.replace(/<a class="knopf" href="\/katalog\/">.*?<\/a>/s, '<a class="knopf" href="/"><span data-lang="de">Zur Startseite</span><span data-lang="en" lang="en">Back to home</span></a>');
+  fs.writeFileSync(f, h);
   urls.push(u);
 }
 
@@ -78,6 +81,9 @@ for (const x of catList) {
   const desc = clip(x.c.text_de || (name + " aus hochwertiger Design-Keramik von Kylixe – einzigartige Stücke für dein Zuhause."), 160);
   if (CLOSED) page("/" + k + "/", "Kylixe", "", null, NOX); else urls.push(page("/" + k + "/", name + " – Kylixe", desc, x.c.image && !/\.svg$/i.test(x.c.image) ? x.c.image : null));
 }
+// description for search engines when none is entered in the admin: only facts that are known
+const cm = (v) => String(v).replace(".", ",") + " cm";
+const auto = (e, name) => name + " von Kylixe: 3D-gedruckte Keramik aus Dortmund" + (e.height_cm > 0 ? ", " + cm(e.height_cm) + " hoch" : "") + (e.diameter_cm > 0 ? ", Ø " + cm(e.diameter_cm) : "") + ".";
 if (!site.products_hidden) {
   const plist = prods.filter((e) => e && e.active !== false && (e.name_en || e.name_de)).map((e, i) => ({ id: slug(e.id || e.name_en || e.name_de, i), e }));
   const pu = new Set();
@@ -105,7 +111,7 @@ if (!site.products_hidden) {
     // test product: page works by direct link, but no search engine and not in the sitemap
     if (CLOSED || x.e.test === true) { page(rel, CLOSED ? "Kylixe" : name + " – Kylixe", "", null, NOX); continue; }
     const ldTag = '<script type="application/ld+json">' + JSON.stringify(ld).replace(/</g, "\\u003c") + "</script>" + (kw.length ? '<meta name="keywords" content="' + esc(kw.join(", ")) + '">' : "");
-    urls.push(page(rel, name + " – Kylixe", clip(x.e.desc_de || x.e.desc_en || d0, 160), img && img.src, ldTag));
+    urls.push(page(rel, name + " – Kylixe", clip(x.e.desc_de || x.e.desc_en || auto(x.e, name), 160), img && img.src, ldTag));
   }
 }
 // unknown paths show the shop instead of GitHub's 404 page
