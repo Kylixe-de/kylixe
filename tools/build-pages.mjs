@@ -49,8 +49,17 @@ function page(rel, title, desc, image, extra) {
   return url;
 }
 
-// shop not open yet (catalogue hidden or "Coming soon"): shop pages stay out of search engines and the sitemap, no prices or pictures in them
-const CLOSED = !!((site.sections && site.sections.catalog === false) || (site.soon && site.soon.mode === "soon"));
+// German wall-clock time "YYYY-MM-DDTHH:MM" as milliseconds, 0 when there is no valid date
+const berlin = (s) => {
+  const m = /^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)/.exec(String(s || "")); if (!m) return 0;
+  const u = Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]), p = {};
+  for (const x of new Intl.DateTimeFormat("en-US", { timeZone: "Europe/Berlin", hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }).formatToParts(new Date(u))) p[x.type] = +x.value;
+  return u - (Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) - u);
+};
+// countdown for the whole shop: closed until the start time has passed and the shop may open by itself (same rule as soonOn in index.html)
+const SO = site.soon || {}, T0 = berlin(SO.launch_at), COUNT = SO.mode === "countdown" && !(T0 && SO.auto_open !== false && Date.now() >= T0);
+// shop not open yet (catalogue hidden, countdown or "Coming soon"): shop pages stay out of search engines and the sitemap, no prices or pictures in them
+const CLOSED = !!((site.sections && site.sections.catalog === false) || SO.mode === "soon" || COUNT);
 const NOX = '<meta name="robots" content="noindex,nofollow">';
 const urls = [BASE + "/"];
 // root page gets a canonical too
