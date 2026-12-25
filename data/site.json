@@ -42,12 +42,12 @@
     "de": ""
   },
   "contact_title": {
-    "en": "Contacts",
+    "en": "Contact",
     "de": "Kontakt"
   },
   "contact_text": {
-    "en": "Questions or a custom piece? Write to us.",
-    "de": "Fragen oder ein Wunschstück? Schreib uns."
+    "en": "Have a question or a custom design in mind? Get in touch.",
+    "de": "Hast du eine Frage oder eine Idee für ein eigenes Stück? Schreib uns."
   },
   "contact_button": {
     "en": "Message us on WhatsApp",
@@ -62,7 +62,7 @@
   ],
   "impressum": {
     "name": "Kylixe",
-    "representative": "Inh. M. Ing. Ahmed Mohamed",
+    "representative": "Ahmed Mohamed",
     "street": "Steinfurtweg 41",
     "zip_city": "44379 Dortmund",
     "country": "Deutschland",
