@@ -12,35 +12,6 @@
     "en": "Our categories",
     "de": "Unsere Kategorien"
   },
-  "products_hidden": false,
-  "offer_enabled": false,
-  "offer_percent": 20,
-  "offer_label": {
-    "en": "Offer",
-    "de": "Rabatt"
-  },
-  "offer_items": [
-    {
-      "en": "On your first order",
-      "de": "Auf deine erste Bestellung"
-    },
-    {
-      "en": "Free gift wrapping",
-      "de": "Geschenkverpackung gratis"
-    },
-    {
-      "en": "Custom colours on request",
-      "de": "Wunschfarben auf Anfrage"
-    }
-  ],
-  "about_title": {
-    "en": "About us",
-    "de": "Über uns"
-  },
-  "about_text": {
-    "en": "",
-    "de": ""
-  },
   "contact_title": {
     "en": "Contact",
     "de": "Kontakt"
@@ -114,7 +85,6 @@
   "sections": {
     "aboutpage": true,
     "catalog": true,
-    "about": true,
     "contact": true,
     "igs": true,
     "prozess": true,

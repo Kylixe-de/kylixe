@@ -22,10 +22,10 @@
     ],
     "height_cm": 12,
     "diameter_cm": 9,
-    "payment_link": "",
     "pid": "my0932amjiqt5",
     "kxId": "KX-TEST-001",
-    "url_slug": "test"
+    "url_slug": "test",
+    "test": true
   },
   {
     "active": true,
@@ -50,10 +50,10 @@
     ],
     "height_cm": 18,
     "diameter_cm": 9,
-    "payment_link": "",
     "pid": "my1kva9m9iihu",
     "kxId": "KX-TEST-A",
-    "url_slug": "testvase-a-kauf"
+    "url_slug": "testvase-a-kauf",
+    "test": true
   },
   {
     "active": true,
@@ -78,10 +78,10 @@
     ],
     "height_cm": 6,
     "diameter_cm": 16,
-    "payment_link": "",
     "pid": "my1kvbenfv0we",
     "kxId": "KX-TEST-B",
-    "url_slug": "testschale-b-rueckgabe"
+    "url_slug": "testschale-b-rueckgabe",
+    "test": true
   },
   {
     "active": true,
@@ -106,9 +106,9 @@
     ],
     "height_cm": 9.5,
     "diameter_cm": 8,
-    "payment_link": "",
     "pid": "my1kvc2t700u2",
     "kxId": "KX-TEST-C",
-    "url_slug": "testbecher-c-widerruf"
+    "url_slug": "testbecher-c-widerruf",
+    "test": true
   }
 ]
