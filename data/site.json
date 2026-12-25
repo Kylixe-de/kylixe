@@ -84,7 +84,7 @@
   },
   "sections": {
     "aboutpage": true,
-    "catalog": true,
+    "catalog": false,
     "contact": true,
     "igs": true,
     "prozess": true,
