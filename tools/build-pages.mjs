@@ -61,7 +61,7 @@ for (const [s, name, d] of statics) if (CLOSED && s === "katalog") page("/" + s 
 // custom pieces page – only when switched on in the admin (Startseite → Bereiche)
 if (site.sections && site.sections.jfy === true) urls.push(page("/just-for-you/", "Just for you – Wunschstücke aus Keramik – Kylixe", "Erzähl uns deine Geschichte – wir entwerfen ein Keramikstück, das nur dir gehört: personalisiert, als Variation oder als Unikat 1/1.", null));
 
-// own page "Über uns" (folder ueber-uns): works by direct link, but stays out of search engines until sections.aboutpage is true
+// own page "Über uns" (folder ueber-uns): published only while sections.aboutpage is true (admin: Startseite → Bereiche)
 if (site.sections && site.sections.aboutpage === true) {
   const f = path.join(OUT, "ueber-uns", "index.html"), u = BASE + "/ueber-uns/";
   let h = fs.readFileSync(f, "utf8").replace('<meta name="robots" content="noindex,nofollow">', '<link rel="canonical" href="' + u + '">');
@@ -69,7 +69,7 @@ if (site.sections && site.sections.aboutpage === true) {
   if (CLOSED) h = h.replace(/<a class="knopf" href="\/katalog\/">.*?<\/a>/s, '<a class="knopf" href="/"><span data-lang="de">Zur Startseite</span><span data-lang="en" lang="en">Back to home</span></a>');
   fs.writeFileSync(f, h);
   urls.push(u);
-}
+} else fs.rmSync(path.join(OUT, "ueber-uns"), { recursive: true, force: true });
 
 const catList = cats.filter((c) => c && c.id && c.active !== false).map((c, i) => ({ id: slug(c.id, i), c }));
 const used = new Set(), cpath = {};
