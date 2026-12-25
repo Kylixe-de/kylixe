@@ -7,7 +7,7 @@ import path from "node:path";
 
 const ROOT = process.cwd(), OUT = path.join(ROOT, "_site");
 // only what the site needs is published: these folders and these kinds of root files
-const DIRS = new Set(["admin", "data", "fonts", "images", "js", "models", "videos"]);
+const DIRS = new Set(["admin", "data", "fonts", "images", "js", "models", "videos", "ueber-uns"]);
 const FILES = /^(CNAME|index\.html|google[0-9a-f]+\.html|.+\.(png|ico|svg|jpe?g|webp|webmanifest|css|js))$/i;
 const read = (f, d) => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, f), "utf8")); } catch (e) { return d; } };
 const domain = (() => { try { return fs.readFileSync(path.join(ROOT, "CNAME"), "utf8").trim() || "kylixe.com"; } catch (e) { return "kylixe.com"; } })();
@@ -16,7 +16,7 @@ const site = read("data/site.json", {}), cats = read("data/categories.json", [])
 
 // same rules as the shop page (slug(), CATLIST, PRODUCTS)
 const slug = (v, i) => String(v || "").toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "item-" + i;
-const RES = new Set(["admin", "data", "images", "fonts", "videos", "tools", "models", "js", "katalog", "impressum", "datenschutz", "agb", "widerruf", "widerrufen", "versand", "404", "just-for-you"]);
+const RES = new Set(["admin", "data", "images", "fonts", "videos", "tools", "models", "js", "katalog", "impressum", "datenschutz", "agb", "widerruf", "widerrufen", "versand", "404", "just-for-you", "ueber-uns"]);
 const esc = (s) => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const clip = (s, n) => { s = String(s || "").replace(/\s+/g, " ").trim(); return s.length > n ? s.slice(0, n - 1).replace(/\s+\S*$/, "") + "…" : s; };
 
@@ -60,6 +60,13 @@ const statics = [["katalog", "Katalog", "Alle Designobjekte von Kylixe im Überb
 for (const [s, name, d] of statics) if (CLOSED && s === "katalog") page("/" + s + "/", name + " – Kylixe", "", null, NOX); else urls.push(page("/" + s + "/", name + " – Kylixe", d || d0, null));
 // custom pieces page – only when switched on in the admin (Startseite → Bereiche)
 if (site.sections && site.sections.jfy === true) urls.push(page("/just-for-you/", "Just for you – Wunschstücke aus Keramik – Kylixe", "Erzähl uns deine Geschichte – wir entwerfen ein Keramikstück, das nur dir gehört: personalisiert, als Variation oder als Unikat 1/1.", null));
+
+// own page "Über uns" (folder ueber-uns): works by direct link, but stays out of search engines until sections.aboutpage is true
+if (site.sections && site.sections.aboutpage === true) {
+  const f = path.join(OUT, "ueber-uns", "index.html"), u = BASE + "/ueber-uns/";
+  fs.writeFileSync(f, fs.readFileSync(f, "utf8").replace('<meta name="robots" content="noindex,nofollow">', '<link rel="canonical" href="' + u + '">'));
+  urls.push(u);
+}
 
 const catList = cats.filter((c) => c && c.id && c.active !== false).map((c, i) => ({ id: slug(c.id, i), c }));
 const used = new Set(), cpath = {};
