@@ -112,6 +112,7 @@
     "enabled": false
   },
   "sections": {
+    "aboutpage": true,
     "catalog": true,
     "about": true,
     "contact": true,
