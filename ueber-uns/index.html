@@ -136,6 +136,9 @@ Promise.all([lade('img/leer.webp'),lade('img/wein.webp'),lade('img/schatten.webp
 // the gold line between the chapters
 {const q=(a,b=document)=>[...b.querySelectorAll(a)],M=document.querySelector('main'),cl=x=>Math.max(0,Math.min(1,x)),ez=t=>t*t*(3-2*t);
 if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
+ // if the drawing fails, all texts and pictures are simply shown
+ const aus=()=>{M.classList.remove('zeichnet');q('.pers img').forEach(i=>i.style.clipPath='');const s=document.getElementById('li');s&&s.remove()};
+ try{
  const S=document.createElementNS('http://www.w3.org/2000/svg','svg');S.id='li';S.setAttribute('aria-hidden','true');M.append(S);M.classList.add('zeichnet');
  q('.pers>div').forEach(d=>[...d.children].forEach((p,n)=>p.style.setProperty('--n',n)));
  const K=q('.ohne').map(e=>({e,img:e.querySelector('img'),u:e.querySelector('u'),box:e.querySelector('.pers'),p:-1,w:[0,1].map(()=>S.appendChild(document.createElementNS(S.namespaceURI,'path')))}));
@@ -147,12 +150,12 @@ if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
  const kt=document.getElementById('kontakt');new IntersectionObserver(e=>kt.classList.toggle('da',e[0].isIntersecting||e[0].boundingClientRect.top<0),{rootMargin:'0px 0px -14% 0px',threshold:.12}).observe(kt);
  mass();new ResizeObserver(mass).observe(M);let alt=0;
  // the pen stands at 80% of the screen height, on computers at 92%. scrolling back takes everything back the same way
- const lauf=n=>{const dt=Math.min(50,n-alt)/1000;alt=n;const m=M.getBoundingClientRect(),stift=innerHeight*(innerWidth<900?.8:.92)-m.top-M.clientTop;
+ const lauf=n=>{try{const dt=Math.min(50,n-alt)/1000;alt=n;const m=M.getBoundingClientRect(),stift=innerHeight*(innerWidth<900?.8:.92)-m.top-M.clientTop;
   for(const k of K){const ende=k.r0+2*k.R;if(k.p<0)k.p=k.z;const ziel=Math.max(k.z,Math.min(stift,ende)),d=ziel-k.p;let p=k.p;if(d)p=ende+m.top<0||k.z+m.top>innerHeight?ziel:Math.abs(d)<.5?ziel:p+Math.sign(d)*Math.min(Math.abs(d),Math.max(2,Math.min(Math.abs(d)*9*dt,820*dt)));
    if(p===k.p&&!k.neu)continue;k.p=p;k.neu=0;const h=ez(cl((p-k.z)/110)),t=cl((p-k.r0)/(2*k.R));
    zug(k.w[0],k.l[0],h);zug(k.w[1],k.l[1],t);k.e.classList.toggle('an',h>0);
    k.img.style.clipPath=t<1?`circle(${ez(cl((t-.12)/.88))*50}%)`:'none';k.box.classList.toggle('da',t>=.985)}
-  requestAnimationFrame(lauf)};requestAnimationFrame(lauf)}}
+  requestAnimationFrame(lauf)}catch(e){aus()}};requestAnimationFrame(lauf)}catch(e){aus()}}}
 
 // language switch and cart number, both shared with the shop
 {const D=document,A={de:{t:'Über uns – Kylixe',h:'Startseite',k:'Warenkorb',s:'Eine griechische Trinkschale von oben. Der Wein läuft ab, am Boden erscheinen ein Mann und eine Frau mit einer Vase zwischen den Händen.',a:'Arbeitsplatz mit dem Entwurf einer Vase auf dem Bildschirm',m:'Eine Vase in einer grünen Schachtel mit Seidenpapier'},en:{t:'About us – Kylixe',h:'Home',k:'Cart',s:'A Greek drinking bowl from above. The wine drains away, and at the bottom a man and a woman appear with a vase between their hands.',a:'Desk with the design of a vase on the screen',m:'A vase in a green box with tissue paper'}};
