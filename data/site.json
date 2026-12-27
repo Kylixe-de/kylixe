@@ -83,11 +83,11 @@
     "enabled": false
   },
   "sections": {
-    "aboutpage": true,
+    "aboutpage": false,
     "catalog": true,
-    "contact": true,
-    "igs": true,
-    "prozess": true,
+    "contact": false,
+    "igs": false,
+    "prozess": false,
     "jfy": false
   }
 }
