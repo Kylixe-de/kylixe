@@ -89,5 +89,6 @@
     "igs": false,
     "prozess": false,
     "jfy": false
-  }
+  },
+  "construction": true
 }
