@@ -50,7 +50,7 @@
     "care_note": "Mit einem weichen, leicht feuchten Tuch reinigen, nicht in die Spülmaschine"
   },
   "soon": {
-    "mode": "",
+    "mode": "soon",
     "notify": true,
     "launch_at": "2026-12-20T19:51",
     "notify_auto": true
@@ -84,7 +84,7 @@
   },
   "sections": {
     "aboutpage": true,
-    "catalog": false,
+    "catalog": true,
     "contact": true,
     "igs": true,
     "prozess": true,
