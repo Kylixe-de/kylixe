@@ -28,7 +28,7 @@
     "hover_image": ""
   },
   {
-    "active": true,
+    "active": false,
     "id": "vases",
     "name_en": "Vases",
     "name_de": "Vasen",
