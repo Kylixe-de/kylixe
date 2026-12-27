@@ -29,6 +29,23 @@ const copy = (src, dst) => {
   }
 };
 fs.mkdirSync(OUT, { recursive: true });
+
+// "Website im Aufbau" (admin: Startseite → Bereiche, site.construction): every address shows one plain page without logo,
+// colours, texts or legal pages. The shop itself is not published at all. Only the admin and the files it needs stay online.
+if (site.construction === true) {
+  for (const d of ["admin", "images", "js"]) if (fs.existsSync(path.join(ROOT, d))) { fs.mkdirSync(path.join(OUT, d), { recursive: true }); copy(path.join(ROOT, d), path.join(OUT, d)); }
+  for (const f of ["CNAME", "email-logo.png"]) if (fs.existsSync(path.join(ROOT, f))) fs.copyFileSync(path.join(ROOT, f), path.join(OUT, f));
+  const plain = '<!DOCTYPE html>\n<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Website im Aufbau</title><link rel="icon" href="data:,"><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#fff;color:#222;font:18px/1.6 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;text-align:center}main{padding:24px}p{margin:0}p+p{margin-top:4px;color:#666;font-size:16px}</style></head><body><main><p>Diese Website ist im Aufbau.</p><p lang="en">This website is under construction.</p></main></body></html>\n';
+  fs.writeFileSync(path.join(OUT, "index.html"), plain);
+  fs.writeFileSync(path.join(OUT, "404.html"), plain);
+  // pages may be read, so that search engines see "noindex" and drop the old entries
+  fs.writeFileSync(path.join(OUT, "robots.txt"), "User-agent: *\nDisallow: /admin/\nAllow: /\n");
+  // checksums only: the admin sees that its last save is live, without publishing the data itself (same function as in admin/index.html)
+  const sum = (t) => { let h = 2166136261; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619); return (h >>> 0).toString(16); };
+  fs.writeFileSync(path.join(OUT, "admin", "live.json"), JSON.stringify({ site: sum(JSON.stringify(site)), cats: sum(JSON.stringify(cats)), prods: sum(JSON.stringify(prods)) }));
+  console.log("built: website under construction");
+  process.exit(0);
+}
 copy(ROOT, OUT);
 
 const tpl = fs.readFileSync(path.join(ROOT, "index.html"), "utf8").replace(/<\/head>/i, '<meta name="kylixe-pretty" content="1"></head>');
