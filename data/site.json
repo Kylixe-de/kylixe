@@ -84,11 +84,10 @@
   },
   "sections": {
     "aboutpage": false,
-    "catalog": false,
+    "catalog": true,
     "contact": false,
     "igs": false,
     "prozess": false,
     "jfy": false
-  },
-  "construction": true
+  }
 }
